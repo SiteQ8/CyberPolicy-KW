@@ -1,15 +1,20 @@
-# المساهمة | Contributing
+# Contributing | المساهمة
 
-## إضافة سياسة جديدة
+<div dir="rtl">
 
-1. أضف السياسة في مصفوفة POLICIES في docs/index.html
-2. اتبع نفس الهيكل (عربي + إنجليزي + مراجع)
-3. أضف رقم المعيار (CORF, NIST, ISO, CIS, CITRA)
-4. حدد المؤسسات المستهدفة (gov, fin, priv, sme)
+## إضافة وثيقة أو تعديلها
 
-## Adding a New Policy
+1. نصوص الوثائق في المصفوفة `POLICIES` في الملف `docs/index.html`.
+2. لكل وثيقة غرض ونطاق ومتطلبات، وكل نص منها زوج: العربي أولا ثم الإنجليزي بالمعنى نفسه والأرقام نفسها.
+3. اكتب المراجع في `ref` برقم البند كما ورد في المعيار، وافصل بينها بالعلامة `|`.
+4. حدد في `org` أنواع المؤسسات التي تناسبها الوثيقة (gov وfin وpriv وsme)، وفي `fw` المعايير التي ذكرتها في المراجع.
+5. اكتب بعربية واضحة بلا تشكيل، والمصطلح الإنجليزي بين قوسين عند الحاجة.
 
-1. Add policy to POLICIES array in docs/index.html
-2. Follow the same structure (Arabic + English + references)
-3. Include standard references (CORF, NIST, ISO, CIS, CITRA)
-4. Specify target organizations (gov, fin, priv, sme)
+</div>
+
+## Adding or changing a document
+
+1. The texts are in the `POLICIES` array in `docs/index.html`.
+2. Each document has a purpose, a scope and requirements. Every text is a pair, the Arabic first and then the English, with the same meaning and the same figures.
+3. Give the references in `ref` by clause number, as the standard prints them, separated by `|`.
+4. List in `org` the types of organization the document suits (gov, fin, priv, sme), and in `fw` the standards named in its references.

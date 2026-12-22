@@ -1,11 +1,11 @@
 ---
-name: تصحيح سياسة / Policy Correction
-about: تصحيح بند أو مرجع في سياسة
+name: تصحيح وثيقة | Policy correction
+about: تصحيح متطلب أو مرجع في وثيقة | Correct a requirement or a reference
 title: '[CORRECTION] '
 labels: correction
 assignees: SiteQ8
 ---
-## رقم السياسة / Policy Number
-## البند الحالي / Current Requirement
-## التصحيح / Correction
-## المرجع / Reference
+## رقم الوثيقة | Document number
+## النص الحالي | Current text
+## التصحيح | Correction
+## المرجع | Reference

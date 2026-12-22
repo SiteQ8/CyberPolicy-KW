@@ -1,7 +1,13 @@
-# Security Policy
+# Security policy | الأمان
 
-## تصحيح السياسات
+The tool is a static page. It sends nothing to a server, and what you type stays in your browser.
 
-إذا وجدت خطأ في مرجع أو بند أو تصنيف، يرجى فتح Issue أو إرسال Pull Request.
+If you find a security problem in the page, report it privately from the Security tab of this repository. For an error in a requirement or a reference, open an issue with the policy correction form.
 
-If you find an error in a reference, requirement, or classification, please open an Issue or submit a Pull Request.
+<div dir="rtl">
+
+الأداة صفحة ثابتة لا ترسل شيئا إلى خادم، وما تكتبه فيها يبقى في متصفحك.
+
+إذا وجدت مشكلة أمنية في الصفحة فبلغ عنها من تبويب Security في هذا المستودع، وإذا وجدت خطأ في متطلب أو مرجع فاستخدم نموذج تصحيح السياسة.
+
+</div>
