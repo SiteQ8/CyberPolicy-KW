@@ -32,7 +32,8 @@
 | ISO 27001 | 2022، وضوابط الملحق A | ISO وIEC |
 | NIST CSF | 2.0، مع وثائق من سلسلة SP 800 | NIST |
 | CIS Controls | 8.1 | مركز أمن الإنترنت |
-| لوائح CITRA | لائحة حماية خصوصية البيانات، والإطار التنظيمي للحوسبة السحابية، ولائحة خدمة Wi-Fi | الهيئة العامة للاتصالات وتقنية المعلومات |
+| لوائح CITRA | لائحة حماية خصوصية البيانات (القرار رقم 26 لسنة 2024)، والإطار التنظيمي للحوسبة السحابية (الإصدار 2.4)، ولائحة خدمة Wi-Fi (القرار رقم 88 لسنة 2022) | الهيئة العامة للاتصالات وتقنية المعلومات |
+| قرارات NCSC | الضوابط الوطنية الأساسية (القرار رقم 2 لسنة 2026)، والإطار الوطني العام لتصنيف البيانات (القرار رقم 1 لسنة 2025)، والإطار الوطني لحوكمة الأمن السيبراني (القرار رقم 35 لسنة 2023) | المركز الوطني للأمن السيبراني |
 
 ## الوثائق
 
@@ -120,7 +121,7 @@ python3 -m http.server 8000 --directory docs
 
 CyberPolicy-KW is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a standard renumbers its clauses, the table of references is corrected here first and the governance chapter follows it. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a standard renumbers its clauses, the numbers are corrected in the table of references here and wherever the governance chapter cites them. It adds:
 
 - The policies an organization writes for itself, in full and in both languages (chapter 4, Laws, Regulations, and Standards)
 - Each document beside its clauses in CORF, ISO 27001, NIST and CIS (chapter 4, Laws, Regulations, and Standards)
@@ -143,7 +144,7 @@ The [About page](https://siteq8.github.io/CyberPolicy-KW/about/en/) shows where 
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-إذا أعاد معيار ترقيم بنوده يصحح جدول المراجع هنا أولا، ثم تصحح الإحالات في فصل الحوكمة.
+إذا أعاد معيار ترقيم بنوده صحح الرقم في جدول المراجع هنا وفي إحالات فصل الحوكمة.
 
 - سياسة المخاطر وسياسة الجهات الخارجية بمهلهما وأرقامهما (الفصل 3، إدارة المخاطر)
 - نص كامل لكل طبقة في هرم الوثائق: السياسة والمعيار والإجراء والإرشاد (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
