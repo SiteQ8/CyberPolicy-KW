@@ -124,8 +124,9 @@ button { cursor: pointer; }
 .ticks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 16px; }
 .tick { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 input[type='checkbox'] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--teal); }
-.form .go { display: flex; flex-wrap: wrap; gap: 12px; }
-.form .go .btn:first-child { flex-basis: 100%; }
+.form .go { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.form .go .btn { padding-inline: 12px; font-size: .9375rem; }
+.form .go .btn:first-child { grid-column: 1 / -1; }
 .say { min-height: 1.8em; color: var(--soft); font-size: .875rem; }
 .paper { min-height: 560px; padding: clamp(24px, 5vw, 56px); border: 1px solid var(--line); border-radius: 4px; background: var(--sheet); font-family: var(--naskh); font-size: 1.0625rem; line-height: 2; overflow-wrap: break-word; }
 .paper .empty { font-family: var(--sans); font-size: 1rem; color: var(--soft); }
@@ -134,8 +135,8 @@ input[type='checkbox'] { width: 20px; height: 20px; margin: 0; flex: none; accen
 .paper table { width: 100%; margin-top: 16px; border-collapse: collapse; }
 .paper th, .paper td { padding: 4px 0; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
 .paper th { width: 9em; font-weight: 600; }
-.paper .rule { padding-inline-start: 3em; text-indent: -3em; margin-top: 6px; }
-.paper .rule b { display: inline-block; width: 3em; text-indent: 0; font-weight: 600; }
+.paper .rule { display: grid; grid-template-columns: 3em minmax(0, 1fr); margin-top: 6px; }
+.paper .rule b { font-weight: 600; }
 .paper [lang='en'] { margin-top: 48px; font-family: var(--sans); font-size: .9375rem; line-height: 1.75; }
 .paper [lang='en']:first-child { margin-top: 0; }
 
@@ -188,7 +189,7 @@ progress::-moz-progress-bar { background: var(--teal); }
 
 @media (max-width: 1000px) {
   .top .wrap { justify-content: space-between; }
-  .tabs { order: 3; flex-basis: 100%; overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+  .tabs { order: 3; flex-basis: calc(100% + 2 * var(--gutter)); overflow-x: auto; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
   .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
   .hero-text { padding-block: 40px 0; }
   .sheet-peek { margin-top: 32px; height: 216px; }
@@ -197,7 +198,8 @@ progress::-moz-progress-bar { background: var(--teal); }
   .count { margin-inline-start: 0; }
 }
 @media (max-width: 600px) {
-  .tabs button { padding-inline: 12px; font-size: .875rem; }
+  .tabs { gap: 2px; }
+  .tabs button { padding-inline: 10px; font-size: .875rem; }
   .top .wrap { column-gap: 12px; }
   .brand { gap: 8px; font-size: 1rem; }
   .links { gap: 4px 12px; }
@@ -210,6 +212,17 @@ progress::-moz-progress-bar { background: var(--teal); }
   .stds div { grid-template-columns: minmax(0, 1fr); }
   .total { grid-template-columns: minmax(0, 1fr); }
   .seg button { min-height: 44px; }
+  /* the table of references reads as a list */
+  .refs table { min-width: 0; }
+  .refs table, .refs tbody, .refs tr, .refs th, .refs td { display: block; }
+  .refs thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .refs tr { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .refs tr:last-child { border-bottom: 0; }
+  .refs tbody th, .refs td { width: auto; padding: 0; border: 0; }
+  .refs tbody th { margin-bottom: 4px; font-size: 1rem; }
+  .refs td { display: grid; grid-template-columns: minmax(0, 1fr) 7em; gap: 0 12px; padding-block: 2px; }
+  .refs td::after { content: attr(data-h); grid-area: 1 / 2; direction: rtl; text-align: right; color: var(--ink); }
+  .refs td:empty { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
 </style>
@@ -241,7 +254,7 @@ progress::-moz-progress-bar { background: var(--teal); }
         <div class="hero-text">
           <h1>سياسات أمن المعلومات لمؤسسات الكويت</h1>
           <p>30 وثيقة بالعربية والإنجليزية، فيها 360 متطلبا تعدلها على مؤسستك، ولكل وثيقة مراجعها في إطار بنك الكويت المركزي والمعايير الدولية.</p>
-          <button type="button" class="btn" data-view="make">أعد وثيقة لمؤسستك</button>
+          <button type="button" class="btn" data-view="make">جهز وثيقة لمؤسستك</button>
         </div>
         <div class="sheet-peek" id="peek" aria-hidden="true"></div>
       </div>
@@ -305,19 +318,19 @@ progress::-moz-progress-bar { background: var(--teal); }
           </select>
         </div>
         <div class="go">
-          <button type="submit" class="btn">أعد الوثيقة</button>
-          <button type="button" class="btn plain" id="to-word">نزلها ملف Word</button>
-          <button type="button" class="btn plain" id="to-print">اطبعها أو احفظها PDF</button>
+          <button type="submit" class="btn">جهز الوثيقة</button>
+          <button type="button" class="btn plain" id="to-word">تنزيل ملف Word</button>
+          <button type="button" class="btn plain" id="to-print">طباعة أو حفظ PDF</button>
         </div>
         <p class="say" id="say" role="status"></p>
       </form>
-      <article class="paper" id="paper" aria-label="الوثيقة"><p class="empty">تظهر الوثيقة هنا بعد إعدادها.</p></article>
+      <article class="paper" id="paper" aria-label="الوثيقة"><p class="empty">تظهر الوثيقة هنا حين تجهزها.</p></article>
     </div>
   </div>
 
   <div id="view-track" class="wrap view" hidden>
     <h1>متابعة الالتزام</h1>
-    <p>علم على كل ضابط طبقته مؤسستك، ويبقى ما تعلم عليه محفوظا في متصفحك وحده.</p>
+    <p>ضع علامة على كل ضابط طبقته مؤسستك، وتبقى علاماتك محفوظة في متصفحك وحده.</p>
     <div class="total" id="total" role="status"></div>
     <div class="areas" id="areas"></div>
   </div>
@@ -335,7 +348,7 @@ progress::-moz-progress-bar { background: var(--teal); }
     </dl>
     <div class="refs" tabindex="0" role="region" aria-label="مراجع كل وثيقة">
       <table>
-        <thead><tr><th scope="col">الوثيقة</th><th scope="col">CORF</th><th scope="col">ISO</th><th scope="col">NIST</th><th scope="col">CIS</th><th scope="col">CITRA وغيرها</th></tr></thead>
+        <thead><tr><th scope="col">الوثيقة</th><th scope="col">CORF</th><th scope="col">ISO 27001</th><th scope="col">NIST</th><th scope="col">CIS Controls</th><th scope="col">CITRA وغيرها</th></tr></thead>
         <tbody id="refs"></tbody>
       </table>
     </div>
@@ -353,7 +366,7 @@ progress::-moz-progress-bar { background: var(--teal); }
 <footer class="foot">
   <div class="wrap">
     <p>نماذج أعدها علي العنزي برخصة MIT، ولا تمثل أي جهة تنظيمية ولا تغني عن مراجعة المختص القانوني في مؤسستك.</p>
-    <p><a href="https://github.com/SiteQ8/CyberPolicy-KW/issues">بلغ عن خطأ في وثيقة</a></p>
+    <p><a href="https://github.com/SiteQ8/CyberPolicy-KW/issues">أبلغ عن خطأ في وثيقة</a></p>
   </div>
 </footer>
 
@@ -365,20 +378,20 @@ const POLICIES = [
     purpose: ['تضع الإطار العام لحماية أصول المعلومات في المؤسسة وتوجه أعمال أمن المعلومات كلها، وهي الوثيقة الأم التي تتفرع منها بقية السياسات والإجراءات الأمنية.', 'Sets the framework for protecting the information the organization holds and directs all of its security work. Every other security policy and procedure derives from this one.'],
     scope: ['تسري على الموظفين والمتعاقدين والجهات الخارجية والزوار، وعلى كل من يتعامل مع معلومات المؤسسة بأي صورة.', 'Employees, contractors, third parties and visitors, and anyone else who handles the organization’s information.'],
     rules: [
-      ['تعيين مسؤول لأمن المعلومات (CISO) يتبع الإدارة العليا مباشرة ويتولى المسؤولية الكاملة عن البرنامج الأمني', 'Appoint CISO with direct executive reporting and full program responsibility'],
-      ['إنشاء لجنة لحوكمة أمن المعلومات من الإدارة العليا تجتمع شهريا', 'Establish executive-level information security governance committee meeting monthly'],
-      ['اعتماد إطار لحوكمة أمن المعلومات يحدد الأدوار والمسؤوليات والصلاحيات', 'Adopt security governance framework defining roles, responsibilities, and authorities'],
-      ['مراجعة السياسات الأمنية كلها سنويا، وكلما طرأ تغيير جوهري على بيئة العمل', 'Review all security policies annually or upon significant environmental changes'],
-      ['تخصيص ميزانية سنوية لأمن المعلومات لا تقل عن 10% من ميزانية تقنية المعلومات', 'Allocate annual security budget of at least 10% of IT budget'],
-      ['الالتزام بالتشريعات واللوائح المحلية الصادرة عن بنك الكويت المركزي والمركز الوطني للأمن السيبراني والهيئة العامة للاتصالات وتقنية المعلومات (CITRA)', 'Comply with all local regulations from the Central Bank of Kuwait, the National Cyber Security Center and CITRA'],
-      ['تصنيف المعلومات في أربعة مستويات: سري للغاية، سري، داخلي، عام', 'Classify all information into four levels: Top Secret, Confidential, Internal, Public'],
-      ['تقييم مخاطر أمن المعلومات سنويا وفق منهجية معتمدة', 'Conduct annual information security risk assessment using approved methodology'],
-      ['تطبيق مبدأ الدفاع في العمق (Defense in Depth) بطبقات متعددة من الحماية', 'Apply Defense in Depth principle across multiple protection layers'],
-      ['إنشاء برنامج مستمر للتوعية الأمنية يشمل جميع الموظفين، وفيه تدريب سنوي ومحاكاة كل ربع سنة', 'Establish continuous security awareness program with annual training and quarterly simulations'],
-      ['وضع إجراءات الإبلاغ عن الحوادث الأمنية وخطوات تصعيدها وتوثيقها', 'Define and document incident reporting procedures and escalation paths'],
-      ['إدراج بنود أمن المعلومات في كل عقد مع جهة خارجية', 'Ensure all third-party contracts include information security clauses'],
-      ['إجراء تدقيق أمني داخلي كل ستة أشهر وتدقيق خارجي كل سنة', 'Conduct semi-annual internal and annual external security audits'],
-      ['نشر هذه السياسة وإتاحتها لجميع الموظفين والتأكد من اطلاعهم عليها', 'Publish and distribute this policy to all employees ensuring acknowledgment']
+      ['تعيين مسؤول لأمن المعلومات (CISO) يتبع الإدارة العليا مباشرة ويتولى المسؤولية الكاملة عن البرنامج الأمني', 'Appoint a chief information security officer (CISO) who reports directly to executive management and is fully responsible for the security program'],
+      ['إنشاء لجنة لحوكمة أمن المعلومات من الإدارة العليا تجتمع كل شهر', 'Form an information security governance committee of executive management that meets every month'],
+      ['اعتماد إطار لحوكمة أمن المعلومات يحدد الأدوار والمسؤوليات والصلاحيات', 'Adopt an information security governance framework that sets roles, responsibilities and authority'],
+      ['مراجعة السياسات الأمنية كلها سنويا، وكلما طرأ تغيير جوهري على بيئة العمل', 'Review all security policies every year, and whenever the business changes significantly'],
+      ['تخصيص ميزانية سنوية لأمن المعلومات لا تقل عن 10% من ميزانية تقنية المعلومات', 'Allocate at least 10% of the yearly IT budget to information security'],
+      ['الالتزام بالتشريعات واللوائح المحلية الصادرة عن بنك الكويت المركزي والمركز الوطني للأمن السيبراني والهيئة العامة للاتصالات وتقنية المعلومات (CITRA)', 'Comply with the laws and regulations issued by the Central Bank of Kuwait, the National Cyber Security Center and CITRA'],
+      ['تصنيف المعلومات في أربعة مستويات: سري للغاية، سري، داخلي، عام', 'Classify information at four levels: Top Secret, Confidential, Internal, Public'],
+      ['تقييم مخاطر أمن المعلومات سنويا وفق منهجية معتمدة', 'Assess information security risk every year with an approved method'],
+      ['تطبيق مبدأ الدفاع في العمق (Defense in Depth) بطبقات متعددة من الحماية', 'Apply defense in depth, with several layers of protection'],
+      ['إنشاء برنامج مستمر للتوعية الأمنية يشمل جميع الموظفين، وفيه تدريب سنوي ومحاكاة كل ربع سنة', 'Run a continuous awareness program for all employees, with training every year and a simulation every quarter'],
+      ['وضع إجراءات الإبلاغ عن الحوادث الأمنية وخطوات تصعيدها وتوثيقها', 'Set out how security incidents are reported, escalated and documented'],
+      ['إدراج بنود أمن المعلومات في كل عقد مع جهة خارجية', 'Include information security clauses in every contract with a third party'],
+      ['إجراء تدقيق أمني داخلي كل ستة أشهر وتدقيق خارجي كل سنة', 'Carry out an internal security audit every six months and an external one every year'],
+      ['نشر هذه السياسة وإتاحتها لجميع الموظفين والتأكد من اطلاعهم عليها', 'Publish this policy, make it available to all employees and confirm that they have read it']
     ],
     ref: 'CORF 4.1 | ISO 27001 A.5.1, A.5.2, A.5.4 | NIST CSF GV.PO, GV.RR, GV.OV | CIS Controls v8.1, Governance | NCSC Decision 35 of 2023, National Cybersecurity Governance Framework' },
   { id: 2, group: 'gov', type: 'policy', org: ['gov', 'fin', 'priv', 'sme'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -386,20 +399,20 @@ const POLICIES = [
     purpose: ['تحدد منهجية ثابتة ومستمرة لتقييم مخاطر أمن المعلومات والأمن السيبراني وإدارتها ومعالجتها، حتى يبنى كل قرار في العمليات التقنية على معرفة بمخاطره.', 'Defines one standing method for assessing, managing and treating information security and cyber risk, so that technology decisions are made with their risk in view.'],
     scope: ['أصول المعلومات والأنظمة والعمليات التشغيلية والمشاريع الجديدة والتغييرات الجوهرية كلها.', 'All information assets, systems, operational processes, new projects and significant changes.'],
     rules: [
-      ['إجراء تقييم كامل للمخاطر مرة في السنة على الأقل وعند كل تغيير جوهري', 'Conduct a full risk assessment at least once a year and upon significant changes'],
-      ['استخدام منهجية معتمدة لتقييم المخاطر (NIST SP 800-30 أو ISO 27005 أو OCTAVE)', 'Use approved risk assessment methodology (NIST SP 800-30 / ISO 27005 / OCTAVE)'],
-      ['تصنيف المخاطر وفق مصفوفة الاحتمال والأثر (5×5)', 'Classify risks using 5×5 likelihood-impact matrix'],
-      ['تحديد شهية المخاطر (Risk Appetite) بقرار من مجلس الإدارة أو الإدارة العليا', 'Define risk appetite at board or executive management level'],
-      ['وضع خطة معالجة لكل خطر: التجنب أو التخفيف أو النقل أو القبول مع المبرر', 'Develop treatment plans: avoid, mitigate, transfer, or accept with justification'],
-      ['تعيين مالك لكل خطر (Risk Owner) يتولى متابعته ومعالجته', 'Assign risk owner for each identified risk responsible for follow-up'],
-      ['إنشاء سجل مركزي للمخاطر (Risk Register) وتحديثه باستمرار', 'Maintain a central risk register and update it continuously'],
-      ['رفع تقرير المخاطر إلى لجنة أمن المعلومات كل ربع سنة', 'Report risks to information security committee quarterly'],
-      ['تقييم المخاطر الأمنية لكل مشروع جديد قبل إطلاقه (Security Risk Assessment)', 'Conduct security risk assessment for new projects before launch'],
-      ['تقييم مخاطر سلسلة التوريد والجهات الخارجية قبل التعاقد', 'Assess supply chain and third-party risks before contracting'],
-      ['ربط نتائج تقييم المخاطر بخطة استمرارية الأعمال', 'Link risk assessment results to business continuity planning'],
-      ['تحديد مؤشرات المخاطر الرئيسية (KRIs) ومراقبتها باستمرار', 'Define and monitor Key Risk Indicators (KRIs) continuously'],
-      ['إجراء اختبارات الإجهاد (Stress Testing) للأنظمة الحيوية سنويا', 'Conduct annual stress testing for critical systems'],
-      ['توثيق قرارات قبول المخاطر كلها مع المبرر والموافقة', 'Document all risk acceptance decisions with justification and approval']
+      ['إجراء تقييم كامل للمخاطر مرة في السنة على الأقل وعند كل تغيير جوهري', 'Carry out a full risk assessment at least once a year and at every significant change'],
+      ['استخدام منهجية معتمدة لتقييم المخاطر (NIST SP 800-30 أو ISO 27005 أو OCTAVE)', 'Use an approved risk assessment method (NIST SP 800-30, ISO 27005 or OCTAVE)'],
+      ['تصنيف المخاطر وفق مصفوفة الاحتمال والأثر (5×5)', 'Rate risks on a 5×5 matrix of likelihood and impact'],
+      ['تحديد شهية المخاطر (Risk Appetite) بقرار من مجلس الإدارة أو الإدارة العليا', 'Have the board or executive management set the risk appetite'],
+      ['وضع خطة معالجة لكل خطر: التجنب أو التخفيف أو النقل أو القبول مع المبرر', 'Write a treatment plan for each risk: avoid it, reduce it, transfer it, or accept it with a stated reason'],
+      ['تعيين مالك لكل خطر (Risk Owner) يتولى متابعته ومعالجته', 'Assign each risk an owner who follows it up and treats it'],
+      ['إنشاء سجل مركزي للمخاطر (Risk Register) وتحديثه باستمرار', 'Keep a central risk register and update it continuously'],
+      ['رفع تقرير المخاطر إلى لجنة أمن المعلومات كل ربع سنة', 'Report risks to the information security committee every quarter'],
+      ['تقييم المخاطر الأمنية لكل مشروع جديد قبل إطلاقه (Security Risk Assessment)', 'Assess the security risk of every new project before it is launched'],
+      ['تقييم مخاطر سلسلة التوريد والجهات الخارجية قبل التعاقد', 'Assess supply chain and third-party risk before signing a contract'],
+      ['ربط نتائج تقييم المخاطر بخطة استمرارية الأعمال', 'Link the results of the risk assessment to the business continuity plan'],
+      ['تحديد مؤشرات المخاطر الرئيسية (KRIs) ومراقبتها باستمرار', 'Define key risk indicators (KRIs) and monitor them continuously'],
+      ['إجراء اختبارات الإجهاد (Stress Testing) للأنظمة الحيوية سنويا', 'Stress-test critical systems every year'],
+      ['توثيق قرارات قبول المخاطر كلها مع المبرر والموافقة', 'Document every decision to accept a risk, with its reason and its approval']
     ],
     ref: 'CORF 4.2 | ISO 27001 6.1.2, 6.1.3, 8.2, 8.3 | NIST CSF GV.RM, ID.RA | NIST SP 800-30 | CIS RAM' },
   { id: 3, group: 'tech', type: 'policy', org: ['gov', 'fin', 'priv', 'sme'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -407,21 +420,21 @@ const POLICIES = [
     purpose: ['تنظم منح صلاحيات الوصول إلى الأنظمة والمعلومات وإدارتها ومراجعتها وإلغاءها، حتى لا تزيد صلاحيات أي مستخدم على ما يحتاج إليه عمله.', 'Governs how access to systems and information is granted, managed, reviewed and revoked, so that each user holds only the permissions the job needs.'],
     scope: ['الأنظمة والتطبيقات والبيانات كلها، وحسابات المستخدمين والحسابات ذات الصلاحيات الحساسة وحسابات الخدمات.', 'All systems, applications and data, with user, privileged and service accounts.'],
     rules: [
-      ['تطبيق مبدأ الحد الأدنى من الصلاحيات (Least Privilege) على جميع الحسابات بلا استثناء', 'Apply Least Privilege for all accounts without exception'],
-      ['تفعيل المصادقة متعددة العوامل (MFA) في الأنظمة الحساسة والوصول عن بعد والبريد الإلكتروني', 'Enforce MFA for all sensitive systems, remote access, and email'],
-      ['منح الصلاحيات بحسب الأدوار (RBAC) وربط كل صلاحية بالمسمى الوظيفي', 'Implement Role-Based Access Control (RBAC) linked to job titles'],
-      ['مراجعة صلاحيات المستخدمين كل 90 يوما وتوثيق نتائج المراجعة', 'Review user permissions every 90 days with documented results'],
-      ['إلغاء صلاحيات الوصول كلها خلال ساعة واحدة من إنهاء الخدمة أو النقل', 'Revoke all access within 1 hour upon termination or transfer'],
-      ['الفصل بين المهام (Segregation of Duties) في العمليات الحساسة والمالية', 'Implement Segregation of Duties for sensitive and financial operations'],
-      ['تسجيل محاولات الوصول الناجحة والفاشلة كلها في نظام SIEM ومراقبتها', 'Log and monitor all successful/failed access attempts in SIEM'],
-      ['الاقتصار على حسابات مسماة بأسماء أصحابها، وحظر مشاركة الحسابات وكلمات المرور', 'Use named accounts only, prohibit password and account sharing'],
-      ['إدارة الحسابات ذات الصلاحيات الحساسة (PAM) بخزنة لكلمات المرور مع تسجيل الجلسات', 'Implement Privileged Access Management (PAM) with session recording'],
-      ['إلزام المستخدمين بكلمات مرور قوية: 14 حرفا على الأقل، مع التعقيد ومنع تكرار آخر 12 كلمة مرور', 'Strong password policy: 14+ chars, complexity, prevent reuse of last 12'],
-      ['تعطيل الحسابات الخاملة آليا بعد 30 يوما من عدم الاستخدام', 'Auto-disable accounts after 30 days of inactivity'],
-      ['وضع إجراء رسمي لطلب الصلاحيات يشترط موافقة المدير المباشر ومالك النظام', 'Formal access request process requiring manager and system owner approval'],
-      ['قفل الحساب 30 دقيقة بعد 5 محاولات فاشلة متتالية', 'Account lockout after 5 consecutive failed attempts for 30 minutes'],
-      ['حظر الحسابات الافتراضية (admin وroot وsa) وإنشاء حسابات مسماة بدلا منها', 'Prohibit default accounts (admin, root, sa), create named alternatives'],
-      ['مراجعة حسابات الخدمات (Service Accounts) كل 6 أشهر وتقييد صلاحياتها', 'Review service accounts every 6 months and restrict their permissions']
+      ['تطبيق مبدأ الحد الأدنى من الصلاحيات (Least Privilege) على جميع الحسابات بلا استثناء', 'Apply least privilege to every account without exception'],
+      ['تفعيل المصادقة متعددة العوامل (MFA) في الأنظمة الحساسة والوصول عن بعد والبريد الإلكتروني', 'Enforce multi-factor authentication (MFA) on sensitive systems, remote access and email'],
+      ['منح الصلاحيات بحسب الأدوار (RBAC) وربط كل صلاحية بالمسمى الوظيفي', 'Grant access by role (RBAC) and tie each permission to a job title'],
+      ['مراجعة صلاحيات المستخدمين كل 90 يوما وتوثيق نتائج المراجعة', 'Review user access every 90 days and document the result'],
+      ['إلغاء صلاحيات الوصول كلها خلال ساعة واحدة من إنهاء الخدمة أو النقل', 'Revoke all access within one hour of termination or transfer'],
+      ['الفصل بين المهام (Segregation of Duties) في العمليات الحساسة والمالية', 'Segregate duties in sensitive and financial operations'],
+      ['تسجيل محاولات الوصول الناجحة والفاشلة كلها في نظام SIEM ومراقبتها', 'Log every successful and failed access attempt in the SIEM and monitor the log'],
+      ['الاقتصار على حسابات مسماة بأسماء أصحابها، وحظر مشاركة الحسابات وكلمات المرور', 'Use named accounts only, and prohibit the sharing of accounts and passwords'],
+      ['إدارة الحسابات ذات الصلاحيات الحساسة (PAM) بخزنة لكلمات المرور مع تسجيل الجلسات', 'Manage privileged accounts (PAM) with a password vault and recorded sessions'],
+      ['إلزام المستخدمين بكلمات مرور قوية: 14 حرفا على الأقل، مع التعقيد ومنع تكرار آخر 12 كلمة مرور', 'Require strong passwords: at least 14 characters, complex, and different from the last 12'],
+      ['تعطيل الحسابات الخاملة آليا بعد 30 يوما من عدم الاستخدام', 'Disable accounts automatically after 30 days without use'],
+      ['وضع إجراء رسمي لطلب الصلاحيات يشترط موافقة المدير المباشر ومالك النظام', 'Set a formal process for access requests that needs the approval of the line manager and the system owner'],
+      ['قفل الحساب 30 دقيقة بعد 5 محاولات فاشلة متتالية', 'Lock the account for 30 minutes after 5 failed attempts in a row'],
+      ['حظر الحسابات الافتراضية (admin وroot وsa) وإنشاء حسابات مسماة بدلا منها', 'Prohibit default accounts (admin, root, sa) and create named accounts in their place'],
+      ['مراجعة حسابات الخدمات (Service Accounts) كل 6 أشهر وتقييد صلاحياتها', 'Review service accounts every 6 months and limit their permissions']
     ],
     ref: 'CORF 5.6 | ISO 27001 A.5.15 to A.5.18, A.8.2 to A.8.5 | NIST CSF PR.AA | CIS Controls 5, 6' },
   { id: 4, group: 'data', type: 'policy', org: ['gov', 'fin', 'priv', 'sme'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -430,18 +443,18 @@ const POLICIES = [
     scope: ['المعلومات الإلكترونية والورقية والشفهية، سواء أنتجتها المؤسسة أم تسلمتها أم عالجتها.', 'Information in electronic, paper and spoken form, whether produced, received or processed.'],
     rules: [
       ['اعتماد أربعة مستويات للتصنيف: سري للغاية (Top Secret)، سري (Confidential)، داخلي (Internal)، عام (Public)', 'Adopt four classification levels: Top Secret, Confidential, Internal, Public'],
-      ['وضع علامة تصنيف واضحة في رأس كل وثيقة إلكترونية أو ورقية وفي تذييلها', 'Label classification clearly on all electronic and paper documents in header and footer'],
-      ['تعيين مالك لكل مجموعة بيانات يتولى تصنيفها ومراجعة التصنيف سنويا', 'Assign data owner for each dataset responsible for classification and annual review'],
-      ['التشفير الإلزامي للمعلومات السرية والسرية للغاية عند النقل (TLS 1.2+) والتخزين (AES-256)', 'Mandatory encryption for Confidential/Top Secret in transit (TLS 1.2+) and at rest (AES-256)'],
-      ['حظر إرسال المعلومات السرية في بريد إلكتروني غير مشفر أو في خدمات سحابية غير معتمدة', 'Prohibit transmitting confidential data via unencrypted email or unapproved cloud services'],
-      ['إتلاف المعلومات إتلافا آمنا: مسح الوسائط الإلكترونية وفق NIST SP 800-88 والتقطيع المتقاطع للورق', 'Secure destruction: sanitize electronic media per NIST SP 800-88, cross-cut shredding for paper'],
-      ['قصر الوصول إلى المعلومات السرية للغاية على من يحتاج إلى معرفتها (Need-to-Know)', 'Restrict Top Secret access to Need-to-Know basis only'],
-      ['حظر طباعة المعلومات السرية للغاية إلا بإذن كتابي من مالك البيانات', 'Prohibit printing Top Secret information without written data owner approval'],
-      ['تحديد مدة الاحتفاظ بالبيانات لكل مستوى تصنيف وإتلافها إتلافا آمنا بعد انتهائها', 'Define retention periods per classification level with secure destruction after expiry'],
-      ['جرد المعلومات المصنفة دوريا والتأكد من حمايتها بحسب مستوى تصنيفها', 'Conduct periodic inventory of classified information and verify protection'],
-      ['تدريب جميع الموظفين عند الالتحاق على طريقة التعامل مع كل مستوى تصنيف', 'Train all employees on handling procedures per classification level at onboarding'],
-      ['استخدام نظام لمنع تسريب البيانات (DLP) يرصد تسريب المعلومات المصنفة ويمنعه', 'Implement Data Loss Prevention (DLP) to detect and prevent classified data leakage'],
-      ['توثيق كل إعادة تصنيف للمعلومات، رفعا أو خفضا، مع المبرر', 'Document all reclassification decisions with justification']
+      ['وضع علامة تصنيف واضحة في رأس كل وثيقة إلكترونية أو ورقية وفي تذييلها', 'Mark the classification clearly in the header and footer of every document, electronic or paper'],
+      ['تعيين مالك لكل مجموعة بيانات يتولى تصنيفها ومراجعة التصنيف سنويا', 'Assign each dataset an owner who classifies it and reviews the classification every year'],
+      ['التشفير الإلزامي للمعلومات السرية والسرية للغاية عند النقل (TLS 1.2 فأحدث) والتخزين (AES-256)', 'Encrypt Confidential and Top Secret information in transit (TLS 1.2 or later) and at rest (AES-256)'],
+      ['حظر إرسال المعلومات السرية في بريد إلكتروني غير مشفر أو في خدمات سحابية غير معتمدة', 'Prohibit sending confidential information in unencrypted email or through cloud services that are not approved'],
+      ['إتلاف المعلومات إتلافا آمنا: مسح الوسائط الإلكترونية وفق NIST SP 800-88 والتقطيع المتقاطع للورق', 'Destroy information securely: sanitize electronic media as NIST SP 800-88 describes and cross-cut shred paper'],
+      ['قصر الوصول إلى المعلومات السرية للغاية على من يحتاج إلى معرفتها (Need-to-Know)', 'Restrict Top Secret information to the people who need to know it'],
+      ['حظر طباعة المعلومات السرية للغاية إلا بإذن كتابي من مالك البيانات', 'Prohibit printing Top Secret information without written permission from the data owner'],
+      ['تحديد مدة الاحتفاظ بالبيانات لكل مستوى تصنيف وإتلافها إتلافا آمنا بعد انتهائها', 'Set a retention period for each classification level, and destroy the data securely when it ends'],
+      ['جرد المعلومات المصنفة دوريا والتأكد من حمايتها بحسب مستوى تصنيفها', 'Take an inventory of classified information at set intervals and check that each item is protected as its level requires'],
+      ['تدريب جميع الموظفين عند الالتحاق على طريقة التعامل مع كل مستوى تصنيف', 'Train all employees when they join on how to handle each classification level'],
+      ['استخدام نظام لمنع تسريب البيانات (DLP) يرصد تسريب المعلومات المصنفة ويمنعه', 'Use data loss prevention (DLP) to detect and stop leaks of classified information'],
+      ['توثيق كل إعادة تصنيف للمعلومات، رفعا أو خفضا، مع المبرر', 'Document every reclassification, up or down, with its reason']
     ],
     ref: 'CORF 5.2.3, 5.11.1 | ISO 27001 A.5.12 to A.5.14, A.8.10, A.8.12 | NIST SP 800-60, SP 800-88 | CIS Control 3 | NCSC Decision 1 of 2025, National Data Classification Framework' },
   { id: 5, group: 'tech', type: 'policy', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -449,21 +462,21 @@ const POLICIES = [
     purpose: ['تحدد ضوابط حماية الشبكات والاتصالات، بما يحفظ سرية البيانات المنقولة عليها وسلامتها وتوافرها.', 'Defines the controls that protect networks and communications and keep data in transit confidential, intact and available.'],
     scope: ['مكونات الشبكة الداخلية والخارجية والسلكية واللاسلكية كلها، وشبكات الضيوف.', 'All internal, external, wired and wireless network components, and guest networks.'],
     rules: [
-      ['تقسيم الشبكة إلى مناطق أمنية معزولة (Network Segmentation) وتخصيص VLAN لكل منطقة', 'Implement network segmentation with VLANs per security zone'],
-      ['وضع جدار حماية من الجيل التالي (NGFW) بين المناطق الأمنية مع فحص التطبيقات', 'Deploy Next-Generation Firewall (NGFW) between zones with application inspection'],
-      ['تشغيل نظام كشف التسلل ومنعه (IDS/IPS) على جميع نقاط الربط بين المناطق', 'Run IDS/IPS on all inter-zone connection points'],
-      ['مراقبة حركة الشبكة على مدار الساعة (24/7) في مركز العمليات الأمنية (SOC)', '24/7 network monitoring via Security Operations Center (SOC)'],
-      ['تعطيل المنافذ والبروتوكولات غير المستخدمة على جميع المعدات', 'Disable all unused ports and protocols on all equipment'],
-      ['تشفير جميع الاتصالات على الشبكات العامة والإنترنت (TLS 1.2+ أو IPSec VPN)', 'Encrypt all communications over public networks (TLS 1.2+ / IPSec VPN)'],
-      ['تطبيق معيار WPA3-Enterprise في الشبكات اللاسلكية مع المصادقة بخادم RADIUS', 'Apply WPA3-Enterprise with RADIUS authentication for wireless'],
-      ['فصل شبكة الضيوف فصلا تاما عن الشبكة الداخلية وقصرها على الإنترنت', 'Fully isolate guest network from internal, internet access only'],
-      ['مراجعة قواعد جدار الحماية كل 6 أشهر وحذف غير المستخدم منها', 'Review firewall rules every 6 months and remove unused rules'],
-      ['تطبيق التحكم في الوصول إلى الشبكة (NAC / 802.1X) على كل جهاز يتصل بها', 'Implement Network Access Control (NAC / 802.1X) for all connected devices'],
-      ['حظر بروتوكولات الإدارة غير المشفرة (Telnet وFTP وHTTP) واستخدام SSH وSFTP وHTTPS بدلا منها', 'Block unencrypted management protocols (Telnet, FTP, HTTP), use SSH, SFTP, HTTPS'],
-      ['تطبيق DNSSEC وترشيح أسماء النطاقات (DNS Filtering) للحماية من المواقع الخبيثة', 'Implement DNS Security (DNSSEC) and DNS filtering for malicious site protection'],
-      ['وضع جدار تطبيقات الويب (WAF) أمام كل تطبيق متاح على الإنترنت', 'Deploy a WAF in front of every internet-facing web application'],
-      ['تفعيل الحماية من هجمات حجب الخدمة (DDoS) لكل خدمة متاحة على الإنترنت', 'Implement DDoS protection for all internet-facing services'],
-      ['توثيق المخطط الكامل للشبكة وتحديثه عند كل تغيير', 'Document complete network diagram and update upon every change']
+      ['تقسيم الشبكة إلى مناطق أمنية معزولة (Network Segmentation) وتخصيص VLAN لكل منطقة', 'Divide the network into isolated security zones, each with its own VLAN'],
+      ['وضع جدار حماية من الجيل التالي (NGFW) بين المناطق الأمنية مع فحص التطبيقات', 'Place a Next-Generation Firewall (NGFW) with application inspection between security zones'],
+      ['تشغيل نظام كشف التسلل ومنعه (IDS/IPS) على جميع نقاط الربط بين المناطق', 'Run intrusion detection and prevention (IDS/IPS) at every connection between zones'],
+      ['مراقبة حركة الشبكة على مدار الساعة (24/7) في مركز العمليات الأمنية (SOC)', 'Monitor network traffic around the clock from the security operations center (SOC)'],
+      ['تعطيل المنافذ والبروتوكولات غير المستخدمة على جميع المعدات', 'Disable unused ports and protocols on all equipment'],
+      ['تشفير جميع الاتصالات على الشبكات العامة والإنترنت (TLS 1.2 فأحدث أو IPsec VPN)', 'Encrypt all traffic over public networks and the internet (TLS 1.2 or later, or an IPsec VPN)'],
+      ['تطبيق معيار WPA3-Enterprise في الشبكات اللاسلكية مع المصادقة بخادم RADIUS', 'Use WPA3-Enterprise on wireless networks, with authentication through a RADIUS server'],
+      ['فصل شبكة الضيوف فصلا تاما عن الشبكة الداخلية وقصرها على الإنترنت', 'Keep the guest network fully separate from the internal network, with internet access only'],
+      ['مراجعة قواعد جدار الحماية كل 6 أشهر وحذف غير المستخدم منها', 'Review firewall rules every 6 months and remove those no longer used'],
+      ['تطبيق التحكم في الوصول إلى الشبكة (NAC / 802.1X) على كل جهاز يتصل بها', 'Apply network access control (NAC, 802.1X) to every device that connects'],
+      ['حظر بروتوكولات الإدارة غير المشفرة (Telnet وFTP وHTTP) واستخدام SSH وSFTP وHTTPS بدلا منها', 'Block unencrypted management protocols (Telnet, FTP, HTTP) and use SSH, SFTP and HTTPS instead'],
+      ['تطبيق DNSSEC وترشيح أسماء النطاقات (DNS Filtering) للحماية من المواقع الخبيثة', 'Use DNSSEC and DNS filtering to protect against malicious sites'],
+      ['وضع جدار تطبيقات الويب (WAF) أمام كل تطبيق متاح على الإنترنت', 'Place a web application firewall (WAF) in front of every internet-facing web application'],
+      ['تفعيل الحماية من هجمات حجب الخدمة (DDoS) لكل خدمة متاحة على الإنترنت', 'Protect every internet-facing service against denial of service attacks (DDoS)'],
+      ['توثيق المخطط الكامل للشبكة وتحديثه عند كل تغيير', 'Keep a complete network diagram and update it with every change']
     ],
     ref: 'CORF 5.3 | ISO 27001 A.8.20 to A.8.24 | NIST CSF PR.IR, PR.DS, DE.CM | CIS Controls 12, 13' },
   { id: 6, group: 'ops', type: 'policy', org: ['gov', 'fin', 'priv', 'sme'], fw: ['corf', 'nist', 'iso', 'cis', 'citra'],
@@ -471,39 +484,39 @@ const POLICIES = [
     purpose: ['تحدد إجراءات كشف الحوادث الأمنية والسيبرانية مبكرا وتصنيفها واحتوائها والقضاء عليها والتعافي منها، وتضمن إبلاغ الجهات التنظيمية في الوقت المحدد.', 'Defines how security and cyber incidents are detected early, classified, contained, eradicated and recovered from, and how regulators are notified in time.'],
     scope: ['الحوادث الأمنية والسيبرانية في المؤسسة، المؤكد منها والمشتبه فيه.', 'All security and cyber incidents in the organization, confirmed or suspected.'],
     rules: [
-      ['تشكيل فريق للاستجابة للحوادث (CSIRT) وتحديد أعضائه وأدوارهم وقنوات الاتصال بينهم', 'Establish CSIRT with defined members, roles, and communication channels'],
-      ['تصنيف الحوادث في أربعة مستويات للخطورة: P1 حرج (ساعة)، P2 مرتفع (4 ساعات)، P3 متوسط (24 ساعة)، P4 منخفض (72 ساعة)', 'Classify incidents into four severity levels: P1 Critical (1h), P2 High (4h), P3 Medium (24h), P4 Low (72h)'],
-      ['إبلاغ الإدارة العليا بالحوادث الحرجة (P1) خلال ساعة واحدة', 'Report P1 critical incidents to executive management within 1 hour'],
-      ['إبلاغ الجهات التنظيمية (بنك الكويت المركزي والمركز الوطني للأمن السيبراني وهيئة الاتصالات) وفق متطلبات كل منها', 'Report to regulators (CBK / NCSC / CITRA) as each of them requires'],
-      ['احتواء الحادثة فورا لمنع انتشارها، ومن ذلك عزل الأنظمة المتأثرة', 'Apply immediate containment procedures to prevent incident spread'],
-      ['حفظ الأدلة الرقمية وفق سلسلة الحيازة (Chain of Custody) للتحقيق الجنائي', 'Preserve digital evidence per Chain of Custody for forensic investigation'],
-      ['توثيق كل حادثة في سجل مركزي يتضمن الوصف والجدول الزمني والإجراءات والنتائج', 'Document all incidents in central register: description, timeline, actions, outcomes'],
-      ['تحليل السبب الجذري (Root Cause Analysis) لكل حادثة حرجة أو مرتفعة الخطورة', 'Conduct Root Cause Analysis for every critical and high severity incident'],
-      ['تحديث الإجراءات والضوابط الأمنية بناء على الدروس المستفادة من كل حادثة', 'Update security controls based on lessons learned from each incident'],
-      ['إجراء تمارين الطاولة (Tabletop Exercises) على الحوادث السيبرانية كل ربع سنة', 'Conduct quarterly tabletop exercises for cyber incident scenarios'],
-      ['إنشاء قنوات اتصال بديلة (Out-of-Band) تستخدم في الحوادث الكبرى', 'Establish out-of-band communication channels for major incidents'],
-      ['تحديد معايير واضحة لتفعيل خطة استمرارية الأعمال في الحوادث الحرجة', 'Define clear criteria for activating business continuity plan during critical incidents'],
-      ['التنسيق مع فريق الإعلام والعلاقات العامة على ما يعلن في الحوادث الكبرى', 'Coordinate with PR/communications team for appropriate messaging during major incidents'],
-      ['إعداد تقرير كامل بعد كل حادثة (Post-Incident Report) وتقديمه إلى اللجنة الأمنية', 'Prepare a full post-incident report for the security committee']
+      ['تشكيل فريق للاستجابة للحوادث (CSIRT) وتحديد أعضائه وأدوارهم وقنوات الاتصال بينهم', 'Form an incident response team (CSIRT) and set its members, their roles and how they reach each other'],
+      ['تصنيف الحوادث في أربعة مستويات للخطورة: P1 حرج (ساعة)، P2 مرتفع (4 ساعات)، P3 متوسط (24 ساعة)، P4 منخفض (72 ساعة)', 'Classify incidents at four levels of severity, each with its time: P1 critical (1 hour), P2 high (4 hours), P3 medium (24 hours), P4 low (72 hours)'],
+      ['إبلاغ الإدارة العليا بالحوادث الحرجة (P1) خلال ساعة واحدة', 'Report critical (P1) incidents to executive management within one hour'],
+      ['إبلاغ الجهات التنظيمية (بنك الكويت المركزي والمركز الوطني للأمن السيبراني وهيئة الاتصالات) وفق متطلبات كل منها', 'Report to the regulators (CBK, NCSC, CITRA) as each of them requires'],
+      ['احتواء الحادثة فورا لمنع انتشارها، ومن ذلك عزل الأنظمة المتأثرة', 'Contain the incident at once to stop it spreading, which includes isolating the systems affected'],
+      ['حفظ الأدلة الرقمية وفق سلسلة الحيازة (Chain of Custody) للتحقيق الجنائي', 'Preserve digital evidence under a chain of custody for forensic investigation'],
+      ['توثيق كل حادثة في سجل مركزي يتضمن الوصف والجدول الزمني والإجراءات والنتائج', 'Record every incident in a central register with its description, timeline, actions and outcome'],
+      ['تحليل السبب الجذري (Root Cause Analysis) لكل حادثة حرجة أو مرتفعة الخطورة', 'Analyze the root cause of every critical or high-severity incident'],
+      ['تحديث الإجراءات والضوابط الأمنية بناء على الدروس المستفادة من كل حادثة', 'Update procedures and security controls with the lessons learned from each incident'],
+      ['إجراء تمرين الطاولة (Tabletop Exercise) على الحوادث السيبرانية كل ربع سنة', 'Run a tabletop exercise on cyber incidents every quarter'],
+      ['إنشاء قنوات اتصال بديلة (Out-of-Band) تستخدم في الحوادث الكبرى', 'Set up out-of-band communication channels for use in major incidents'],
+      ['تحديد معايير واضحة لتفعيل خطة استمرارية الأعمال في الحوادث الحرجة', 'Define clear criteria for activating the business continuity plan in critical incidents'],
+      ['التنسيق مع فريق الإعلام والعلاقات العامة على ما يعلن في الحوادث الكبرى', 'Coordinate with the media and public relations team on what is announced in major incidents'],
+      ['إعداد تقرير كامل بعد كل حادثة (Post-Incident Report) وتقديمه إلى اللجنة الأمنية', 'Prepare a full report after every incident and submit it to the security committee']
     ],
     ref: 'CORF 5.12, 9.2, operational baseline 8.2.2 | ISO 27001 A.5.24 to A.5.28 | NIST CSF RS.MA, RS.AN, RS.CO, RS.MI | CIS Control 17 | CITRA Data Privacy Protection Regulation, Decision 26 of 2024 | NCSC Decision 2 of 2026, RS-1' },
   { id: 7, group: 'tech', type: 'policy', org: ['gov', 'fin', 'priv', 'sme'], fw: ['corf', 'nist', 'iso'],
     ar: 'سياسة أمن العمل عن بعد', en: 'Remote Work Security Policy',
-    purpose: ['تحدد الضوابط الأمنية المطلوبة عند العمل من خارج مقر المؤسسة، لحماية المعلومات والأنظمة من مخاطر الوصول عن بعد.', 'Defines the security controls required when people work from outside the organization’s premises.'],
+    purpose: ['تحدد الضوابط الأمنية المطلوبة عند العمل من خارج مقر المؤسسة، لحماية المعلومات والأنظمة من مخاطر الوصول عن بعد.', 'Defines the security controls required when people work from outside the organization’s premises, to protect information and systems from the risks of remote access.'],
     scope: ['الموظفون والمتعاقدون الذين يعملون عن بعد أو يصلون إلى الأنظمة من خارج المقر.', 'Employees and contractors who work remotely or reach systems from outside.'],
     rules: [
-      ['إلزام المستخدمين باتصال VPN مشفر (IPSec أو SSL/TLS) للوصول إلى الأنظمة الداخلية كلها', 'Mandate encrypted VPN (IPSec or SSL/TLS) for all internal system access'],
-      ['تفعيل المصادقة متعددة العوامل (MFA) في كل جلسة وصول عن بعد بلا استثناء', 'Enforce MFA for all remote access sessions without exception'],
-      ['قصر العمل عن بعد على أجهزة المؤسسة أو الأجهزة الشخصية المدارة بنظام MDM', 'Use organization-owned devices only or MDM-managed personal devices'],
-      ['تشفير القرص الكامل (Full Disk Encryption) في كل جهاز يستخدم عن بعد', 'Full Disk Encryption for all remote devices'],
-      ['حظر تخزين المعلومات السرية على الأجهزة الشخصية أو الوسائط الخارجية', 'Prohibit storing confidential data on personal devices or external media'],
-      ['قفل الشاشة آليا بعد 5 دقائق من عدم النشاط', 'Auto screen lock after 5 minutes of inactivity'],
-      ['حظر الاتصال بالشبكات اللاسلكية العامة غير المشفرة بلا VPN', 'Block connecting to unencrypted public WiFi without VPN'],
-      ['تطبيق نظام منع تسريب البيانات (DLP) على أجهزة العمل عن بعد', 'Apply DLP solutions on remote work devices'],
-      ['تحديد الساعات المسموح فيها بالوصول عن بعد وتقييد الوصول خارجها', 'Define permitted remote access hours and restrict access outside them'],
-      ['مسح بيانات الجهاز عن بعد (Remote Wipe) إذا فقد أو سرق', 'Enable remote wipe capability for lost/stolen devices'],
-      ['منع تداول البيانات السرية بأدوات مشاركة غير معتمدة (مثل WhatsApp وTelegram)', 'Prohibit unapproved sharing tools (WhatsApp, Telegram) for confidential data'],
-      ['تدريب الموظفين على مخاطر العمل عن بعد والتصيد الإلكتروني', 'Train employees on remote work risks and phishing']
+      ['إلزام المستخدمين باتصال VPN مشفر (IPsec أو SSL/TLS) للوصول إلى الأنظمة الداخلية كلها', 'Require an encrypted VPN (IPsec or SSL/TLS) for access to any internal system'],
+      ['تفعيل المصادقة متعددة العوامل (MFA) في كل جلسة وصول عن بعد بلا استثناء', 'Enforce multi-factor authentication (MFA) in every remote session without exception'],
+      ['قصر العمل عن بعد على أجهزة المؤسسة أو الأجهزة الشخصية المدارة بنظام MDM', 'Limit remote work to the organization’s own devices or to personal devices managed by MDM'],
+      ['تشفير القرص الكامل (Full Disk Encryption) في كل جهاز يستخدم عن بعد', 'Encrypt the full disk of every device used remotely'],
+      ['حظر تخزين المعلومات السرية على الأجهزة الشخصية أو الوسائط الخارجية', 'Prohibit storing confidential information on personal devices or external media'],
+      ['قفل الشاشة آليا بعد 5 دقائق من عدم النشاط', 'Lock the screen automatically after 5 minutes without activity'],
+      ['حظر الاتصال بالشبكات اللاسلكية العامة غير المشفرة بلا VPN', 'Prohibit connecting to unencrypted public Wi-Fi without the VPN'],
+      ['تطبيق نظام منع تسريب البيانات (DLP) على أجهزة العمل عن بعد', 'Apply data loss prevention (DLP) to devices used for remote work'],
+      ['تحديد الساعات المسموح فيها بالوصول عن بعد وتقييد الوصول خارجها', 'Set the hours in which remote access is allowed and restrict it outside them'],
+      ['مسح بيانات الجهاز عن بعد (Remote Wipe) إذا فقد أو سرق', 'Wipe a device remotely if it is lost or stolen'],
+      ['منع تداول البيانات السرية بأدوات مشاركة غير معتمدة (مثل WhatsApp وTelegram)', 'Prohibit sharing confidential information with tools that are not approved, such as WhatsApp and Telegram'],
+      ['تدريب الموظفين على مخاطر العمل عن بعد والتصيد الإلكتروني', 'Train employees on the risks of remote work and on phishing']
     ],
     ref: 'CORF 5.6.2 | ISO 27001 A.6.7 | NIST CSF PR.AA | NIST SP 800-46' },
   { id: 8, group: 'tech', type: 'policy', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso', 'cis', 'citra'],
@@ -511,19 +524,19 @@ const POLICIES = [
     purpose: ['تحدد الضوابط والمتطلبات الأمنية لاستخدام الخدمات السحابية (IaaS وPaaS وSaaS)، بما يحمي البيانات ويحقق الالتزام بالمتطلبات التنظيمية.', 'Defines the security controls and requirements for using cloud services (IaaS, PaaS, SaaS), protecting the data and meeting regulatory obligations.'],
     scope: ['الخدمات السحابية التي تستخدمها المؤسسة أو تخطط لاستخدامها.', 'All cloud services the organization uses or plans to use.'],
     rules: [
-      ['تقييم أمن مزود الخدمة السحابية تقييما كاملا قبل التعاقد: شهادات الامتثال، مركز البيانات، إجراءات الحماية', 'Full security assessment of the provider before contract: certifications, data center, controls'],
-      ['تخزين البيانات الحساسة والسرية داخل دولة الكويت، أو خارجها بموافقة صريحة من الجهات التنظيمية', 'Ensure sensitive data residency in Kuwait or with explicit regulatory approval'],
-      ['تشفير البيانات كلها في السحابة عند التخزين (AES-256) والنقل (TLS 1.2+)', 'Encrypt all cloud data at rest (AES-256) and in transit (TLS 1.2+)'],
-      ['تطبيق إدارة الهوية والوصول في السحابة (Cloud IAM) مع MFA والدخول الموحد (SSO)', 'Implement Cloud IAM with MFA and Single Sign-On (SSO)'],
-      ['استخدام أدوات إدارة الوضع الأمني السحابي (CSPM) لكشف الإعدادات غير الآمنة', 'Deploy CSPM tools to detect insecure configurations'],
-      ['تحديد المسؤولية المشتركة (Shared Responsibility Model) وتوثيقها في العقد', 'Define and document Shared Responsibility Model in contract'],
-      ['الاحتفاظ بنسخ احتياطية مستقلة عن مزود الخدمة السحابية في موقع منفصل', 'Maintain independent backups separate from cloud provider'],
-      ['تجزئة الشبكة السحابية (VPC وSecurity Groups) لعزل أحمال العمل الحساسة', 'Implement cloud network segmentation (VPC, Security Groups) for workload isolation'],
-      ['مراقبة استخدام السحابة بوسيط أمن الوصول السحابي (CASB)', 'Monitor cloud usage via CASB (Cloud Access Security Broker)'],
-      ['قصر إنشاء الحسابات السحابية على فريق تقنية المعلومات، ومنع استخدام خدمات لم يعتمدها (Shadow IT)', 'Restrict cloud account creation to IT team only, prevent Shadow IT'],
-      ['إجراء اختبار اختراق للبيئة السحابية سنويا', 'Conduct annual penetration test of cloud environment'],
-      ['تفعيل السجلات السحابية (CloudTrail وActivity Log) وإرسالها إلى نظام SIEM', 'Enable cloud logging (CloudTrail, Activity Log) forwarded to SIEM'],
-      ['وضع خطة خروج (Exit Plan) من مزود الخدمة تضمن نقل البيانات ثم حذفها', 'Develop exit plan ensuring data migration and deletion from provider']
+      ['تقييم أمن مزود الخدمة السحابية تقييما كاملا قبل التعاقد: شهادات الامتثال، مركز البيانات، إجراءات الحماية', 'Assess the security of the cloud provider fully before signing: certifications, data center, protective measures'],
+      ['تخزين البيانات الحساسة والسرية داخل دولة الكويت، أو خارجها بموافقة صريحة من الجهات التنظيمية', 'Store sensitive and confidential data inside Kuwait, or outside it with explicit approval from the regulators'],
+      ['تشفير البيانات كلها في السحابة عند التخزين (AES-256) والنقل (TLS 1.2 فأحدث)', 'Encrypt all data in the cloud at rest (AES-256) and in transit (TLS 1.2 or later)'],
+      ['تطبيق إدارة الهوية والوصول في السحابة (Cloud IAM) مع MFA والدخول الموحد (SSO)', 'Manage cloud identity and access (IAM) with MFA and single sign-on (SSO)'],
+      ['استخدام أدوات إدارة الوضع الأمني السحابي (CSPM) لكشف الإعدادات غير الآمنة', 'Use cloud security posture management (CSPM) to find insecure settings'],
+      ['تحديد المسؤولية المشتركة (Shared Responsibility Model) وتوثيقها في العقد', 'Define the shared responsibility model and document it in the contract'],
+      ['الاحتفاظ بنسخ احتياطية مستقلة عن مزود الخدمة السحابية في موقع منفصل', 'Keep backups that are independent of the cloud provider, in a separate location'],
+      ['تجزئة الشبكة السحابية (VPC وSecurity Groups) لعزل أحمال العمل الحساسة', 'Segment the cloud network (VPC, security groups) to isolate sensitive workloads'],
+      ['مراقبة استخدام السحابة بوسيط أمن الوصول السحابي (CASB)', 'Monitor cloud use through a cloud access security broker (CASB)'],
+      ['قصر إنشاء الحسابات السحابية على فريق تقنية المعلومات، ومنع استخدام خدمات لم يعتمدها (Shadow IT)', 'Let only the IT team create cloud accounts, and prevent the use of services it has not approved (shadow IT)'],
+      ['إجراء اختبار اختراق للبيئة السحابية سنويا', 'Run a penetration test of the cloud environment every year'],
+      ['تفعيل السجلات السحابية (CloudTrail وActivity Log) وإرسالها إلى نظام SIEM', 'Turn on cloud logging (CloudTrail, Activity Log) and send it to the SIEM'],
+      ['وضع خطة خروج (Exit Plan) من مزود الخدمة تضمن نقل البيانات ثم حذفها', 'Write an exit plan for leaving the provider that covers moving the data and then deleting it']
     ],
     ref: 'CORF 7.2 | ISO 27001 A.5.23 | NIST CSF GV.SC, PR.DS | CIS Controls 3, 6, 15 | CITRA Cloud Computing Regulatory Framework | NCSC Decision 1 of 2025 (approval for sensitive data outside Kuwait)' },
   { id: 9, group: 'data', type: 'policy', org: ['gov', 'fin', 'priv', 'sme'], fw: ['corf', 'nist', 'iso', 'cis', 'citra'],
@@ -531,19 +544,19 @@ const POLICIES = [
     purpose: ['تحدد ضوابط جمع البيانات الشخصية ومعالجتها وتخزينها ومشاركتها وإتلافها، بما يحمي خصوصية الأفراد ويحقق الالتزام بالمتطلبات التنظيمية.', 'Defines how personal data is collected, processed, stored, shared and destroyed, protecting the privacy of individuals and meeting regulatory obligations.'],
     scope: ['البيانات الشخصية للعملاء والموظفين والشركاء والزوار التي تجمعها المؤسسة أو تعالجها.', 'Personal data of customers, employees, partners and visitors that the organization collects or processes.'],
     rules: [
-      ['الحصول على موافقة صريحة ومسبقة قبل جمع أي بيانات شخصية مع بيان الغرض منها', 'Obtain explicit prior consent before collecting personal data with purpose disclosure'],
-      ['تحديد الغرض من جمع البيانات تحديدا واضحا، وعدم استخدامها في غيره بلا موافقة', 'Define collection purpose clearly, no use for other purposes without consent'],
-      ['تطبيق مبدأ تقليل البيانات (Data Minimization) بجمع الحد الأدنى المطلوب فقط', 'Apply Data Minimization, collect only what is strictly required'],
-      ['تعيين مسؤول لحماية البيانات (DPO) بصلاحيات مستقلة ومسؤولية مباشرة', 'Appoint DPO with independent authority and direct responsibility'],
-      ['تحديد مدة واضحة للاحتفاظ بكل نوع من البيانات الشخصية وإتلافها إتلافا آمنا بعد انتهائها', 'Define retention period per data type with secure destruction after expiry'],
-      ['ضمان حقوق أصحاب البيانات: الاطلاع، التصحيح، الحذف، نقل البيانات، الاعتراض', 'Ensure data subject rights: access, rectification, deletion, portability, objection'],
-      ['إبلاغ كل جهة تنظيمية بخرق البيانات الشخصية في المهلة التي تحددها: 24 ساعة من العلم به للمرخص لهم من هيئة الاتصالات، وساعة من اكتشافه إذا كانت خطورته عالية أو أربع ساعات إذا كانت متوسطة لمن يخضع لرقابة بنك الكويت المركزي، ثم إبلاغ الأفراد المتأثرين بلا تأخير', 'Report personal data breaches to each regulator in the time it sets (24 hours from becoming aware for CITRA licensees, and for entities the Central Bank of Kuwait regulates one hour from discovery at high severity or four at medium) and tell the people affected without delay'],
-      ['تقييم الأثر على الخصوصية (DPIA) قبل أي مشروع يعالج بيانات شخصية على نطاق واسع', 'Conduct DPIA before any project involving large-scale personal data processing'],
-      ['تشفير البيانات الشخصية عند التخزين والنقل، وإخفاء هوية أصحابها متى أمكن', 'Encrypt personal data at rest and in transit, anonymize where possible'],
-      ['قصر الوصول إلى البيانات الشخصية على من يحتاج إليها في عمله', 'Restrict personal data access to Need-to-Know basis only'],
-      ['توثيق أنشطة معالجة البيانات الشخصية كلها في سجل المعالجة', 'Document all processing activities in processing register'],
-      ['إدراج بنود حماية البيانات في عقود الجهات الخارجية التي تعالج بيانات شخصية', 'Include data protection clauses in third-party contracts processing personal data'],
-      ['نشر سياسة خصوصية واضحة للعملاء والمستخدمين في الموقع والتطبيقات', 'Publish clear privacy policy for customers on website and applications']
+      ['الحصول على موافقة صريحة ومسبقة قبل جمع أي بيانات شخصية مع بيان الغرض منها', 'Obtain explicit consent before collecting any personal data, and state the purpose'],
+      ['تحديد الغرض من جمع البيانات تحديدا واضحا، وعدم استخدامها في غيره بلا موافقة', 'Define the purpose of collection clearly, and use the data for nothing else without consent'],
+      ['تطبيق مبدأ تقليل البيانات (Data Minimization) بجمع الحد الأدنى المطلوب فقط', 'Apply data minimization: collect only what is needed'],
+      ['تعيين مسؤول لحماية البيانات (DPO) بصلاحيات مستقلة ومسؤولية مباشرة', 'Appoint a data protection officer (DPO) with independent authority and direct responsibility'],
+      ['تحديد مدة واضحة للاحتفاظ بكل نوع من البيانات الشخصية وإتلافها إتلافا آمنا بعد انتهائها', 'Set a clear retention period for each type of personal data, and destroy it securely when the period ends'],
+      ['ضمان حقوق أصحاب البيانات: الاطلاع، التصحيح، الحذف، نقل البيانات، الاعتراض', 'Uphold the rights of data subjects: access, rectification, deletion, portability, objection'],
+      ['إبلاغ كل جهة تنظيمية بخرق البيانات الشخصية في المهلة التي تحددها: 24 ساعة من العلم به للمرخص لهم من هيئة الاتصالات، وساعة من اكتشافه إذا كانت خطورته عالية أو أربع ساعات إذا كانت متوسطة لمن يخضع لرقابة بنك الكويت المركزي، ثم إبلاغ الأفراد المتأثرين بلا تأخير', 'Report a personal data breach to each regulator in the time it sets: 24 hours from becoming aware for CITRA licensees, and for entities the Central Bank of Kuwait regulates one hour from discovery at high severity or four hours at medium, then tell the people affected without delay'],
+      ['تقييم الأثر على الخصوصية (DPIA) قبل أي مشروع يعالج بيانات شخصية على نطاق واسع', 'Assess the impact on privacy (DPIA) before any project that processes personal data on a large scale'],
+      ['تشفير البيانات الشخصية عند التخزين والنقل، وإخفاء هوية أصحابها متى أمكن', 'Encrypt personal data at rest and in transit, and anonymize it where possible'],
+      ['قصر الوصول إلى البيانات الشخصية على من يحتاج إليها في عمله', 'Restrict personal data to the people who need it in their work'],
+      ['توثيق أنشطة معالجة البيانات الشخصية كلها في سجل المعالجة', 'Record every processing activity in a processing register'],
+      ['إدراج بنود حماية البيانات في عقود الجهات الخارجية التي تعالج بيانات شخصية', 'Include data protection clauses in contracts with third parties that process personal data'],
+      ['نشر سياسة خصوصية واضحة للعملاء والمستخدمين في الموقع والتطبيقات', 'Publish a clear privacy policy for customers and users on the website and in the apps']
     ],
     ref: 'CORF 5.11.2, operational baseline 8.2.2 | ISO 27001 A.5.34 | NIST Privacy Framework | CIS Control 3 | CITRA Data Privacy Protection Regulation, Decision 26 of 2024, Article 6 (24 hours, for its licensees)' },
   { id: 10, group: 'ops', type: 'policy', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso'],
@@ -551,19 +564,19 @@ const POLICIES = [
     purpose: ['تضمن استمرار العمليات الحيوية والخدمات الأساسية أثناء الكوارث والأزمات وبعدها، وتحدد إجراءات التعافي والعودة إلى الوضع الطبيعي.', 'Keeps critical operations and essential services running during and after disasters and crises, and defines how to recover and return to normal.'],
     scope: ['العمليات والأنظمة والبنية التحتية الحيوية كلها، والموظفون الرئيسيون.', 'All critical operations, systems and infrastructure, and key personnel.'],
     rules: [
-      ['تحليل الأثر على الأعمال (BIA) سنويا لتحديد العمليات الحيوية وما يعتمد منها على غيره', 'Conduct annual BIA to identify critical processes and dependencies'],
-      ['تحديد هدف زمن التعافي (RTO) وهدف نقطة التعافي (RPO) لكل نظام حيوي', 'Define RTO and RPO for each critical system'],
-      ['وضع خطة استمرارية مفصلة لكل وحدة عمل تتضمن الإجراءات البديلة والمسؤوليات', 'Develop detailed continuity plans per business unit with alternate procedures'],
-      ['إنشاء موقع بديل للتعافي من الكوارث (DR Site) في منطقة جغرافية أخرى', 'Establish DR site at geographically separate location'],
-      ['اختبار خطط الاستمرارية والتعافي كل 6 أشهر على سيناريوهات واقعية', 'Test continuity and recovery plans every 6 months with realistic scenarios'],
-      ['تطبيق قاعدة 3-2-1 في النسخ الاحتياطي: ثلاث نسخ على نوعين من الوسائط، إحداها خارج الموقع', 'Apply 3-2-1 backup rule: 3 copies, 2 different media, 1 offsite'],
-      ['تدريب جميع الموظفين الرئيسيين على إجراءات الطوارئ وأدوارهم فيها', 'Train all key personnel on emergency procedures and roles'],
-      ['إنشاء فريق لإدارة الأزمات (CMT) مخول باتخاذ القرار السريع', 'Establish Crisis Management Team (CMT) with rapid decision authority'],
-      ['تحديد قنوات اتصال بديلة إذا تعطلت القنوات الرئيسية', 'Define alternate communication channels if primary channels fail'],
-      ['اختبار استعادة البيانات من النسخ الاحتياطية كل ربع سنة وتوثيق النتائج', 'Test backup restoration quarterly with documented results'],
-      ['إبرام اتفاقيات مع موردين بديلين للخدمات الحيوية', 'Establish agreements with alternate vendors for critical services'],
-      ['تحديث خطط الاستمرارية عند كل تغيير جوهري في البنية التحتية أو العمليات', 'Update continuity plans upon significant infrastructure or process changes'],
-      ['إجراء تمرين كامل للتعافي (Full DR Test) كل سنة يشمل الانتقال إلى الموقع البديل', 'Conduct annual full DR test including failover to alternate site']
+      ['تحليل الأثر على الأعمال (BIA) سنويا لتحديد العمليات الحيوية وما يعتمد منها على غيره', 'Analyze the impact on the business (BIA) every year to identify critical processes and what they depend on'],
+      ['تحديد هدف زمن التعافي (RTO) وهدف نقطة التعافي (RPO) لكل نظام حيوي', 'Set a recovery time objective (RTO) and a recovery point objective (RPO) for each critical system'],
+      ['وضع خطة استمرارية مفصلة لكل وحدة عمل تتضمن الإجراءات البديلة والمسؤوليات', 'Write a detailed continuity plan for each business unit, with alternative procedures and responsibilities'],
+      ['إنشاء موقع بديل للتعافي من الكوارث (DR Site) في منطقة جغرافية أخرى', 'Set up a disaster recovery (DR) site in another geographical area'],
+      ['اختبار خطط الاستمرارية والتعافي كل 6 أشهر على سيناريوهات واقعية', 'Test the continuity and recovery plans every 6 months on realistic scenarios'],
+      ['تطبيق قاعدة 3-2-1 في النسخ الاحتياطي: ثلاث نسخ على نوعين من الوسائط، إحداها خارج الموقع', 'Follow the 3-2-1 backup rule: three copies, on two kinds of media, one of them offsite'],
+      ['تدريب جميع الموظفين الرئيسيين على إجراءات الطوارئ وأدوارهم فيها', 'Train all key personnel on emergency procedures and their part in them'],
+      ['إنشاء فريق لإدارة الأزمات (CMT) مخول باتخاذ القرار السريع', 'Form a crisis management team (CMT) with the authority to decide quickly'],
+      ['تحديد قنوات اتصال بديلة إذا تعطلت القنوات الرئيسية', 'Define alternative communication channels for when the main ones fail'],
+      ['اختبار استعادة البيانات من النسخ الاحتياطية كل ربع سنة وتوثيق النتائج', 'Test restoring from backup every quarter and document the result'],
+      ['إبرام اتفاقيات مع موردين بديلين للخدمات الحيوية', 'Sign agreements with alternative suppliers for critical services'],
+      ['تحديث خطط الاستمرارية عند كل تغيير جوهري في البنية التحتية أو العمليات', 'Update the continuity plans after every significant change to infrastructure or operations'],
+      ['إجراء تمرين كامل للتعافي (Full DR Test) كل سنة يشمل الانتقال إلى الموقع البديل', 'Run a full recovery test every year that includes moving to the alternative site']
     ],
     ref: 'CORF 9.1 | ISO 27001 A.5.29, A.5.30 | ISO 22301 | NIST CSF RC.RP, RC.CO' },
   { id: 11, group: 'tech', type: 'policy', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -571,37 +584,37 @@ const POLICIES = [
     purpose: ['تنظم كشف الثغرات الأمنية ومعالجتها وتحديث الأنظمة والبرمجيات بمنهج ثابت، لتقليل سطح الهجوم.', 'Governs how vulnerabilities are found and fixed and how systems are patched, on a fixed schedule, to reduce the attack surface.'],
     scope: ['الأنظمة والتطبيقات والبنية التحتية التي تملكها المؤسسة أو تديرها.', 'All systems, applications and infrastructure the organization owns or manages.'],
     rules: [
-      ['فحص ثغرات الأنظمة الداخلية كلها شهريا بأدوات معتمدة', 'Monthly vulnerability scans for all internal systems using approved tools'],
-      ['فحص ثغرات الأنظمة المتاحة على الإنترنت كلها أسبوعيا', 'Weekly scans for all internet-facing systems'],
-      ['معالجة الثغرات الحرجة (CVSS 9.0+) خلال 48 ساعة من اكتشافها', 'Remediate critical vulnerabilities (CVSS 9.0+) within 48 hours'],
-      ['معالجة الثغرات مرتفعة الخطورة (CVSS 7.0-8.9) خلال 7 أيام', 'Remediate high vulnerabilities (CVSS 7.0-8.9) within 7 days'],
-      ['معالجة الثغرات متوسطة الخطورة (CVSS 4.0-6.9) خلال 30 يوما', 'Remediate medium vulnerabilities (CVSS 4.0-6.9) within 30 days'],
-      ['إجراء اختبار اختراق شامل كل سنة على يد جهة مستقلة معتمدة', 'Annual full penetration test by an independent certified firm'],
-      ['إجراء اختبار اختراق عند كل تغيير جوهري في البنية التحتية أو التطبيقات', 'Penetration test upon significant infrastructure or application changes'],
-      ['متابعة النشرات والتحذيرات الأمنية من المصنعين ومراكز الاستجابة (CERT)', 'Monitor vendor security advisories and CERT alerts'],
-      ['اختبار التحديثات في بيئة معزولة (Staging) قبل تثبيتها في بيئة الإنتاج', 'Test patches in staging environment before production deployment'],
-      ['توثيق كل استثناء أو تأخير في التحديث مع المبرر والخطة التعويضية', 'Document all patch exceptions and delays with justification and compensating plan'],
-      ['رفع تقرير شهري إلى اللجنة الأمنية بالثغرات المكتشفة وما أنجز من معالجتها', 'Monthly vulnerability report with remediation status for security committee'],
-      ['حماية الأنظمة الحيوية بالسد الافتراضي للثغرة (Virtual Patching) إذا تعذر تحديثها فورا', 'Apply virtual patching when immediate patching is not feasible for critical systems']
+      ['فحص ثغرات الأنظمة الداخلية كلها شهريا بأدوات معتمدة', 'Scan all internal systems for vulnerabilities every month with approved tools'],
+      ['فحص ثغرات الأنظمة المتاحة على الإنترنت كلها أسبوعيا', 'Scan all internet-facing systems for vulnerabilities every week'],
+      ['معالجة الثغرات الحرجة (CVSS 9.0 فأعلى) خلال 48 ساعة من اكتشافها', 'Fix critical vulnerabilities (CVSS 9.0 and above) within 48 hours of discovery'],
+      ['معالجة الثغرات مرتفعة الخطورة (CVSS من 7.0 إلى 8.9) خلال 7 أيام', 'Fix high-severity vulnerabilities (CVSS 7.0 to 8.9) within 7 days'],
+      ['معالجة الثغرات متوسطة الخطورة (CVSS من 4.0 إلى 6.9) خلال 30 يوما', 'Fix medium-severity vulnerabilities (CVSS 4.0 to 6.9) within 30 days'],
+      ['إجراء اختبار اختراق شامل كل سنة على يد جهة مستقلة معتمدة', 'Have an independent, certified firm run a full penetration test every year'],
+      ['إجراء اختبار اختراق عند كل تغيير جوهري في البنية التحتية أو التطبيقات', 'Run a penetration test after every significant change to infrastructure or applications'],
+      ['متابعة النشرات والتحذيرات الأمنية من المصنعين ومراكز الاستجابة (CERT)', 'Follow the security advisories of vendors and of response centers (CERT)'],
+      ['اختبار التحديثات في بيئة معزولة (Staging) قبل تثبيتها في بيئة الإنتاج', 'Test patches in a staging environment before installing them in production'],
+      ['توثيق كل استثناء أو تأخير في التحديث مع المبرر والخطة التعويضية', 'Document every exception or delay in patching, with its reason and a compensating plan'],
+      ['رفع تقرير شهري إلى اللجنة الأمنية بالثغرات المكتشفة وما أنجز من معالجتها', 'Report to the security committee every month on the vulnerabilities found and how far their remediation has come'],
+      ['حماية الأنظمة الحيوية بالسد الافتراضي للثغرة (Virtual Patching) إذا تعذر تحديثها فورا', 'Protect critical systems with virtual patching when they cannot be patched at once']
     ],
     ref: 'CORF 5.13 | ISO 27001 A.8.8 | NIST CSF ID.RA, PR.PS | CIS Controls 7, 18' },
   { id: 12, group: 'tech', type: 'policy', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso', 'cis'],
     ar: 'سياسة أمن التطبيقات والتطوير الآمن', en: 'Application Security and Secure Development Policy',
     purpose: ['تحدد ضوابط الأمن في مراحل تطوير البرمجيات كلها، حتى تبنى التطبيقات آمنة منذ التصميم.', 'Defines the security controls in every phase of software development, so that applications are secure by design.'],
-    scope: ['جميع التطبيقات، سواء طورت داخل المؤسسة أم خارجها أم خصصت لها.', 'All applications, whether developed in house, developed outside or customized.'],
+    scope: ['جميع التطبيقات، سواء طورت داخل المؤسسة أم خارجها أم خصصت لها.', 'All applications, whether developed in-house, developed outside or customized.'],
     rules: [
-      ['تطبيق دورة التطوير الآمنة (Secure SDLC) في جميع المشاريع', 'Implement Secure SDLC in all projects'],
-      ['إجراء نمذجة التهديدات (Threat Modeling) في مرحلة التصميم قبل بدء التطوير', 'Conduct Threat Modeling in design phase before development'],
-      ['مراجعة الشيفرة المصدرية أمنيا (Code Review) قبل كل إصدار إلى بيئة الإنتاج', 'Security code review before every production release'],
-      ['إجراء التحليل الساكن (SAST) أثناء التطوير والتحليل الديناميكي (DAST) قبل الإطلاق', 'SAST during development and DAST before release'],
-      ['تطبيق ضوابط OWASP Top 10 حدا أدنى في كل تطبيق ويب', 'Apply OWASP Top 10 controls minimum for all web applications'],
-      ['حماية واجهات البرمجة (API Security) وفق قائمة OWASP API Top 10', 'API Security per OWASP API Top 10 standards'],
-      ['إدارة المكتبات والمكونات البرمجية الجاهزة (SCA) والتأكد من خلوها من الثغرات المعروفة', 'Software Composition Analysis (SCA) for open-source vulnerabilities'],
-      ['الفصل بين بيئات التطوير والاختبار والإنتاج وحظر البيانات الحقيقية في بيئات الاختبار', 'Separate dev/test/prod environments, no real data in test environments'],
-      ['إجراء اختبار أمني كامل قبل كل إطلاق إلى الإنتاج وتوثيق نتائجه', 'Full security testing before every production release, with documented results'],
-      ['توقيع شيفرة التطبيقات التي تنتجها المؤسسة (Code Signing)', 'Implement code signing for produced applications'],
-      ['إعداد قائمة مكونات البرمجيات (SBOM) لكل تطبيق وتحديثها دوريا', 'Maintain SBOM for each application and update periodically'],
-      ['تدريب المطورين على التطوير الآمن سنويا', 'Annual secure development training for developers']
+      ['تطبيق دورة التطوير الآمنة (Secure SDLC) في جميع المشاريع', 'Apply a secure development lifecycle (Secure SDLC) in every project'],
+      ['إجراء نمذجة التهديدات (Threat Modeling) في مرحلة التصميم قبل بدء التطوير', 'Model threats in the design phase, before development starts'],
+      ['مراجعة الشيفرة المصدرية أمنيا (Code Review) قبل كل إصدار إلى بيئة الإنتاج', 'Review the source code for security before every release to production'],
+      ['إجراء التحليل الساكن (SAST) أثناء التطوير والتحليل الديناميكي (DAST) قبل الإطلاق', 'Run static analysis (SAST) during development and dynamic analysis (DAST) before release'],
+      ['تطبيق ضوابط OWASP Top 10 حدا أدنى في كل تطبيق ويب', 'Apply the controls for the OWASP Top 10 as a minimum in every web application'],
+      ['حماية واجهات البرمجة (API Security) وفق قائمة OWASP API Top 10', 'Protect APIs against the risks in the OWASP API Top 10'],
+      ['إدارة المكتبات والمكونات البرمجية الجاهزة (SCA) والتأكد من خلوها من الثغرات المعروفة', 'Manage ready-made libraries and components (SCA) and check that they carry no known vulnerabilities'],
+      ['الفصل بين بيئات التطوير والاختبار والإنتاج وحظر البيانات الحقيقية في بيئات الاختبار', 'Separate the development, test and production environments, and keep real data out of testing'],
+      ['إجراء اختبار أمني كامل قبل كل إطلاق إلى الإنتاج وتوثيق نتائجه', 'Run a full security test before every release to production and document the results'],
+      ['توقيع شيفرة التطبيقات التي تنتجها المؤسسة (Code Signing)', 'Sign the code of the applications the organization produces'],
+      ['إعداد قائمة مكونات البرمجيات (SBOM) لكل تطبيق وتحديثها دوريا', 'Keep a software bill of materials (SBOM) for every application and update it at set intervals'],
+      ['تدريب المطورين على التطوير الآمن سنويا', 'Train developers in secure development every year']
     ],
     ref: 'CORF 5.8 | ISO 27001 A.8.25 to A.8.31, A.8.33 | NIST CSF PR.PS | CIS Control 16' },
   { id: 13, group: 'data', type: 'policy', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -609,18 +622,18 @@ const POLICIES = [
     purpose: ['تحدد معايير التشفير ومتطلبات إدارة المفاتيح والشهادات الرقمية، لحماية البيانات عند النقل والتخزين.', 'Defines the standards for encryption and the requirements for managing keys and digital certificates, protecting data in transit and at rest.'],
     scope: ['البيانات الحساسة والسرية وعمليات التشفير والشهادات الرقمية كلها.', 'All sensitive and confidential data, encryption operations and digital certificates.'],
     rules: [
-      ['تشفير البيانات المخزنة (At Rest) بخوارزمية AES-256 على الأقل', 'AES-256 minimum for data at rest encryption'],
-      ['استخدام TLS 1.2 على الأقل في جميع الاتصالات (In Transit)، ويفضل TLS 1.3', 'TLS 1.2 minimum (TLS 1.3 preferred) for all communications'],
-      ['إدارة مفاتيح التشفير في نظام مركزي (KMS/HSM) مع الفصل بين المسؤوليات', 'Centralized key management (KMS/HSM) with separation of duties'],
-      ['تغيير مفاتيح التشفير مرة في السنة على الأقل، وعند مغادرة أي شخص كانت له صلاحية الوصول إليها', 'Rotate encryption keys annually and upon any authorized personnel departure'],
-      ['حظر الخوارزميات الضعيفة والمتقادمة: DES، 3DES، RC4، MD5، SHA-1', 'Prohibit weak/obsolete algorithms: DES, 3DES, RC4, MD5, SHA-1'],
-      ['تشفير قواعد البيانات التي تضم بيانات حساسة (TDE أو تشفير العمود)', 'Encrypt databases containing sensitive data (TDE or column-level)'],
-      ['تشفير النسخ الاحتياطية والوسائط المتنقلة التي تضم بيانات سرية', 'Encrypt backups and portable media containing confidential data'],
-      ['إدارة شهادات SSL/TLS مركزيا ومراقبة تواريخ انتهائها', 'Centralized SSL/TLS certificate management with expiry monitoring'],
-      ['استخدام مفاتيح RSA بطول 2048 بت على الأقل، ويفضل 4096 بت، أو مفاتيح ECDSA', 'RSA 2048-bit minimum (4096 preferred) or ECDSA key sizes'],
-      ['توثيق عمليات إنشاء المفاتيح وتغييرها وإتلافها كلها', 'Document all key creation, rotation, and destruction operations'],
-      ['فصل مفاتيح التطوير والاختبار عن مفاتيح الإنتاج', 'Separate dev/test keys from production keys'],
-      ['التخطيط للتشفير المقاوم للحوسبة الكمية (Post-Quantum Cryptography) في الأنظمة الحيوية', 'Plan for Post-Quantum Cryptography for critical systems']
+      ['تشفير البيانات المخزنة (At Rest) بخوارزمية AES-256 على الأقل', 'Encrypt data at rest with AES-256 or stronger'],
+      ['استخدام TLS 1.2 على الأقل في جميع الاتصالات (In Transit)، ويفضل TLS 1.3', 'Use TLS 1.2 or later for all communications, preferably TLS 1.3'],
+      ['إدارة مفاتيح التشفير في نظام مركزي (KMS/HSM) مع الفصل بين المسؤوليات', 'Manage encryption keys in a central system (KMS, HSM) with separation of duties'],
+      ['تغيير مفاتيح التشفير مرة في السنة على الأقل، وعند مغادرة أي شخص كانت له صلاحية الوصول إليها', 'Rotate encryption keys at least once a year, and whenever someone who had access to them leaves'],
+      ['حظر الخوارزميات الضعيفة والمتقادمة: DES، 3DES، RC4، MD5، SHA-1', 'Prohibit weak and obsolete algorithms: DES, 3DES, RC4, MD5, SHA-1'],
+      ['تشفير قواعد البيانات التي تضم بيانات حساسة (TDE أو تشفير العمود)', 'Encrypt databases that hold sensitive data (TDE or column encryption)'],
+      ['تشفير النسخ الاحتياطية والوسائط المتنقلة التي تضم بيانات سرية', 'Encrypt backups and portable media that hold confidential data'],
+      ['إدارة شهادات SSL/TLS مركزيا ومراقبة تواريخ انتهائها', 'Manage SSL/TLS certificates centrally and watch their expiry dates'],
+      ['استخدام مفاتيح RSA بطول 2048 بت على الأقل، ويفضل 4096 بت، أو مفاتيح ECDSA', 'Use RSA keys of at least 2048 bits, preferably 4096, or ECDSA keys'],
+      ['توثيق عمليات إنشاء المفاتيح وتغييرها وإتلافها كلها', 'Document every creation, rotation and destruction of a key'],
+      ['فصل مفاتيح التطوير والاختبار عن مفاتيح الإنتاج', 'Keep development and test keys separate from production keys'],
+      ['التخطيط للتشفير المقاوم للحوسبة الكمية (Post-Quantum Cryptography) في الأنظمة الحيوية', 'Plan the move of critical systems to post quantum cryptography']
     ],
     ref: 'CORF 5.7 | ISO 27001 A.8.24 | NIST SP 800-57 | CIS Control 3' },
   { id: 14, group: 'gov', type: 'policy', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -628,18 +641,18 @@ const POLICIES = [
     purpose: ['تحدد ضوابط تقييم المخاطر الأمنية لدى الموردين ومقدمي الخدمات والشركاء وفي سلسلة التوريد، ثم إدارتها ومراقبتها.', 'Defines how the security risk of vendors, service providers, partners and the supply chain is assessed, managed and monitored.'],
     scope: ['الموردون ومقدمو الخدمات والاستشاريون والشركاء الذين يصلون إلى بيانات المؤسسة أو أنظمتها.', 'Vendors, service providers, consultants and partners who reach the organization’s data or systems.'],
     rules: [
-      ['تقييم أمن المورد تقييما كاملا قبل التعاقد: استبيان أمني، شهادات الامتثال، سجل الحوادث', 'Full security assessment of the vendor before contract: questionnaire, certifications, incident history'],
-      ['تصنيف الموردين بحسب مستوى الخطورة: حرج، مرتفع، متوسط، منخفض', 'Classify vendors by risk: critical, high, medium, low'],
-      ['إدراج بنود إلزامية لأمن المعلومات في كل عقد: السرية، حماية البيانات، حق التدقيق، إدارة الحوادث', 'Mandatory security clauses in all contracts: confidentiality, data protection, audit rights, incident management'],
-      ['ممارسة حق التدقيق الأمني سنويا على الموردين الحرجين ومرتفعي الخطورة', 'Annual security audit rights for critical and high-risk vendors'],
-      ['مراجعة الوضع الأمني للموردين سنويا وعند كل تجديد للعقد', 'Annual vendor security posture review and upon contract renewal'],
-      ['تحديد مهلة الإبلاغ عن الحوادث الأمنية: 24 ساعة للموردين الحرجين', 'Incident reporting requirements: within 24 hours for critical vendors'],
-      ['التأكد من التزام المورد بالمعايير المحلية (CITRA وCBK) والدولية المطبقة عليه', 'Ensure vendor compliance with all applicable local (CITRA, CBK) and international standards'],
-      ['قصر وصول الموردين إلى الأنظمة على الحد الأدنى من الصلاحيات', 'Restrict vendor system access based on Least Privilege'],
-      ['مراقبة أعمال الموردين على الأنظمة وتسجيل جميع عملياتهم', 'Monitor and log all vendor activities on systems'],
-      ['وضع خطة بديلة (Contingency Plan) لكل مورد حرج إذا أخفق أو توقف', 'Develop contingency plan for each critical vendor'],
-      ['تقييم أمن البرمجيات الموردة (Software Supply Chain Security) قبل نشرها', 'Assess supplied software security (Software Supply Chain Security) before deployment'],
-      ['إلغاء وصول المورد فور انتهاء العقد مع ضمان إعادة البيانات كلها أو إتلافها', 'Revoke access immediately upon contract termination with data return/destruction confirmation']
+      ['تقييم أمن المورد تقييما كاملا قبل التعاقد: استبيان أمني، شهادات الامتثال، سجل الحوادث', 'Assess the vendor’s security fully before signing: a security questionnaire, certifications, incident history'],
+      ['تصنيف الموردين بحسب مستوى الخطورة: حرج، مرتفع، متوسط، منخفض', 'Rank vendors by risk: critical, high, medium, low'],
+      ['إدراج بنود إلزامية لأمن المعلومات في كل عقد: السرية، حماية البيانات، حق التدقيق، إدارة الحوادث', 'Put mandatory security clauses in every contract: confidentiality, data protection, the right to audit, incident handling'],
+      ['ممارسة حق التدقيق الأمني سنويا على الموردين الحرجين ومرتفعي الخطورة', 'Exercise the right to audit critical and high-risk vendors every year'],
+      ['مراجعة الوضع الأمني للموردين سنويا وعند كل تجديد للعقد', 'Review the security posture of vendors every year and at every contract renewal'],
+      ['تحديد مهلة الإبلاغ عن الحوادث الأمنية: 24 ساعة للموردين الحرجين', 'Set the deadline for reporting security incidents: 24 hours for critical vendors'],
+      ['التأكد من التزام المورد بالمعايير المحلية (CITRA وCBK) والدولية المطبقة عليه', 'Check that the vendor complies with the local (CITRA, CBK) and international standards that apply to it'],
+      ['قصر وصول الموردين إلى الأنظمة على الحد الأدنى من الصلاحيات', 'Limit vendor access to systems to the least privilege'],
+      ['مراقبة أعمال الموردين على الأنظمة وتسجيل جميع عملياتهم', 'Monitor what vendors do on systems and log all of it'],
+      ['وضع خطة بديلة (Contingency Plan) لكل مورد حرج إذا أخفق أو توقف', 'Write a contingency plan for each critical vendor in case it fails or stops'],
+      ['تقييم أمن البرمجيات الموردة (Software Supply Chain Security) قبل نشرها', 'Assess the security of supplied software before deploying it'],
+      ['إلغاء وصول المورد فور انتهاء العقد مع ضمان إعادة البيانات كلها أو إتلافها', 'Revoke the vendor’s access as soon as the contract ends, and make sure all data is returned or destroyed']
     ],
     ref: 'CORF 6.1, 6.2 | ISO 27001 A.5.19 to A.5.22 | NIST CSF GV.SC | CIS Control 15' },
   { id: 15, group: 'tech', type: 'policy', org: ['gov', 'fin', 'priv', 'sme'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -647,18 +660,18 @@ const POLICIES = [
     purpose: ['تحدد ضوابط حماية أجهزة المستخدمين والأجهزة المحمولة والأجهزة اللوحية.', 'Defines the controls that protect user devices, laptops, phones and tablets.'],
     scope: ['الحواسيب المكتبية والمحمولة والهواتف الذكية والأجهزة اللوحية كلها.', 'All desktops, laptops, smartphones and tablets.'],
     rules: [
-      ['تثبيت نظام متقدم لكشف نقاط النهاية والاستجابة (EDR) على جميع الأجهزة وتحديثه باستمرار', 'Deploy EDR on all devices with continuous updates'],
-      ['تفعيل تشفير القرص الكامل (BitLocker أو FileVault) على جميع الأجهزة المحمولة', 'Enable Full Disk Encryption (BitLocker/FileVault) on all laptops'],
-      ['تحديث أنظمة التشغيل والبرمجيات آليا خلال 72 ساعة من صدور التحديث', 'Auto-update OS and software within 72 hours of release'],
-      ['تفعيل جدار الحماية على كل جهاز وعدم السماح بتعطيله', 'Activate personal firewall on all devices, no disabling allowed'],
-      ['إدارة الأجهزة المحمولة (MDM/UEM) مع القدرة على مسحها عن بعد', 'MDM/UEM for mobile devices with remote wipe capability'],
-      ['تعطيل منافذ USB غير المصرح بها ومنع توصيل وسائط التخزين الخارجية', 'Disable unauthorized USB ports and block external storage media'],
-      ['قفل الشاشة آليا بعد 5 دقائق من عدم النشاط وطلب المصادقة لإلغاء القفل', 'Auto screen lock after 5 minutes with authentication required'],
-      ['منع البرمجيات غير المعتمدة بقائمة السماح للتطبيقات (Application Allowlisting)', 'Prevent unauthorized software with application allowlisting'],
-      ['وضع سياسة واضحة لاستخدام الأجهزة الشخصية في العمل (BYOD) بمتطلبات أمنية محددة', 'Clear BYOD policy with specific security requirements for personal devices'],
-      ['فحص كل جهاز محمول أمنيا قبل السماح له بالاتصال بشبكة المؤسسة', 'Security scan all mobile devices before allowing corporate network connection'],
-      ['تفعيل خاصية تتبع الجهاز (Find My Device) على أجهزة المؤسسة', 'Enable Find My Device / tracking for corporate devices'],
-      ['تدريب المستخدمين على أمن الأجهزة المحمولة ومخاطر فقدانها', 'Train users on mobile device security and device loss risks']
+      ['تثبيت نظام متقدم لكشف نقاط النهاية والاستجابة (EDR) على جميع الأجهزة وتحديثه باستمرار', 'Install endpoint detection and response (EDR) on every device and keep it up to date'],
+      ['تفعيل تشفير القرص الكامل (BitLocker أو FileVault) على جميع الأجهزة المحمولة', 'Turn on full disk encryption (BitLocker, FileVault) on every portable device'],
+      ['تحديث أنظمة التشغيل والبرمجيات آليا خلال 72 ساعة من صدور التحديث', 'Update operating systems and software automatically within 72 hours of a release'],
+      ['تفعيل جدار الحماية على كل جهاز وعدم السماح بتعطيله', 'Turn on the firewall on every device and do not allow it to be disabled'],
+      ['إدارة الأجهزة المحمولة (MDM/UEM) مع إمكان مسح محتواها عن بعد', 'Manage mobile devices (MDM, UEM) and be able to wipe them remotely'],
+      ['تعطيل منافذ USB غير المصرح بها ومنع توصيل وسائط التخزين الخارجية', 'Disable USB ports that are not authorized and block external storage'],
+      ['قفل الشاشة آليا بعد 5 دقائق من عدم النشاط وطلب المصادقة لإلغاء القفل', 'Lock the screen automatically after 5 minutes without activity and require authentication to open it again'],
+      ['منع البرمجيات غير المعتمدة بقائمة للتطبيقات المسموح بها (Application Allowlisting)', 'Block software that is not approved with an application allowlist'],
+      ['وضع سياسة واضحة لاستخدام الأجهزة الشخصية في العمل (BYOD) بمتطلبات أمنية محددة', 'Write a clear policy for using personal devices at work (BYOD), with specific security requirements'],
+      ['فحص كل جهاز محمول أمنيا قبل السماح له بالاتصال بشبكة المؤسسة', 'Scan every mobile device before it may connect to the organization’s network'],
+      ['تفعيل خاصية تتبع الجهاز (Find My Device) على أجهزة المؤسسة', 'Turn on device tracking (Find My Device) on the organization’s devices'],
+      ['تدريب المستخدمين على أمن الأجهزة المحمولة ومخاطر فقدانها', 'Train users on the security of mobile devices and the risks of losing one']
     ],
     ref: 'CORF 5.4 | ISO 27001 A.8.1 | NIST CSF PR.PS | CIS Controls 4, 10' },
   { id: 16, group: 'people', type: 'policy', org: ['gov', 'fin', 'priv', 'sme'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -666,18 +679,18 @@ const POLICIES = [
     purpose: ['تحدد ضوابط أمن المعلومات في مراحل عمل الموظف كلها، من قبل التوظيف إلى إنهاء الخدمة.', 'Defines the security controls in every stage of employment, from before hiring to the end of service.'],
     scope: ['الموظفون والمتعاقدون والمتدربون والموظفون المؤقتون.', 'Employees, contractors, interns and temporary staff.'],
     rules: [
-      ['إجراء المسح الأمني للعاملين (Background Screening) لجميع المرشحين قبل التوظيف', 'Pre-employment background and security checks for all candidates'],
-      ['توقيع اتفاقية السرية وعدم الإفصاح (NDA) قبل منح أي صلاحيات أو معلومات', 'Sign NDA before granting any access or information'],
-      ['إلزام الموظف الجديد بتدريب على أمن المعلومات في أسبوعه الأول', 'Mandatory security training at onboarding within first week'],
-      ['إلزام جميع الموظفين بتدريب تنشيطي سنوي على أمن المعلومات', 'Annual mandatory security refresher training for all employees'],
-      ['إجراء محاكاة التصيد (Phishing Simulation) كل ربع سنة', 'Quarterly phishing simulation exercises'],
-      ['تدريب الفريق التقني تدريبا متخصصا على التهديدات والتقنيات الحديثة', 'Specialized technical team training on modern threats'],
-      ['تحديد عقوبات تأديبية واضحة ومتدرجة لمخالفة سياسات أمن المعلومات', 'Clear graduated disciplinary measures for policy violations'],
-      ['وضع إجراءات مغادرة واضحة تلغى فيها الصلاحيات كلها خلال ساعة واحدة', 'Offboarding procedures: revoke all access within 1 hour'],
-      ['استرجاع أصول المؤسسة كلها (أجهزة، بطاقات، مفاتيح) عند إنهاء الخدمة', 'Retrieve all corporate assets (devices, cards, keys) upon termination'],
-      ['توقيع تعهد باستمرار السرية بعد إنهاء الخدمة', 'Sign ongoing confidentiality undertaking post-termination'],
-      ['تدريب الإدارة العليا على مخاطر الأمن السيبراني ومسؤوليات القيادة', 'Executive-level cybersecurity risk and leadership responsibility training'],
-      ['إصدار نشرة توعية أمنية شهرية لجميع الموظفين', 'Monthly security awareness bulletins for all employees']
+      ['إجراء المسح الأمني للعاملين (Background Screening) لجميع المرشحين قبل التوظيف', 'Screen every candidate before hiring'],
+      ['توقيع اتفاقية السرية وعدم الإفصاح (NDA) قبل منح أي صلاحيات أو معلومات', 'Have a non-disclosure agreement (NDA) signed before granting any access or information'],
+      ['إلزام الموظف الجديد بتدريب على أمن المعلومات في أسبوعه الأول', 'Require new employees to take information security training in their first week'],
+      ['إلزام جميع الموظفين بتدريب تنشيطي سنوي على أمن المعلومات', 'Require all employees to take refresher training every year'],
+      ['إجراء محاكاة التصيد (Phishing Simulation) كل ربع سنة', 'Run a phishing simulation every quarter'],
+      ['تدريب الفريق التقني تدريبا متخصصا على التهديدات والتقنيات الحديثة', 'Give the technical team specialized training on current threats and techniques'],
+      ['تحديد عقوبات تأديبية واضحة ومتدرجة لمخالفة سياسات أمن المعلومات', 'Set clear, graduated disciplinary measures for breaches of security policy'],
+      ['وضع إجراءات مغادرة واضحة تلغى فيها الصلاحيات كلها خلال ساعة واحدة', 'Set an offboarding procedure that revokes all access within one hour'],
+      ['استرجاع أصول المؤسسة كلها (أجهزة، بطاقات، مفاتيح) عند إنهاء الخدمة', 'Recover all of the organization’s assets (devices, cards, keys) at the end of service'],
+      ['توقيع تعهد باستمرار السرية بعد إنهاء الخدمة', 'Have employees sign an undertaking that confidentiality continues after they leave'],
+      ['تدريب الإدارة العليا على مخاطر الأمن السيبراني ومسؤوليات القيادة', 'Train executives on cyber risk and on the responsibilities of leadership'],
+      ['إصدار نشرة توعية أمنية شهرية لجميع الموظفين', 'Send all employees a security awareness bulletin every month']
     ],
     ref: 'CORF 4.5 | ISO 27001 A.6.1 to A.6.6 | NIST CSF GV.RR, PR.AT | CIS Control 14' },
   { id: 17, group: 'people', type: 'policy', org: ['gov', 'fin', 'priv', 'sme'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -685,18 +698,18 @@ const POLICIES = [
     purpose: ['تنظم برامج التوعية والتدريب على أمن المعلومات، لبناء ثقافة أمنية في المؤسسة كلها.', 'Governs security awareness and training, to build a security culture across the organization.'],
     scope: ['الموظفون والمتعاقدون في جميع المستويات الإدارية والتقنية.', 'Employees and contractors at every management and technical level.'],
     rules: [
-      ['تدريب إلزامي عند الالتحاق يغطي السياسات الأمنية والتصنيف والتصيد والإبلاغ عن الحوادث', 'Mandatory onboarding training: policies, classification, phishing, incident reporting'],
-      ['تدريب تنشيطي سنوي لجميع الموظفين ينتهي باختبار تقييم', 'Annual refresher training for all employees with assessment quiz'],
-      ['محاكاة التصيد كل ربع سنة مع تدريب إضافي لمن يقع فيها', 'Quarterly phishing simulations with additional training for those who fail'],
-      ['تدريب متقدم للفريق التقني على اختبار الاختراق والاستجابة للحوادث والتحقيق الرقمي', 'Advanced technical training: penetration testing, incident response, digital forensics'],
-      ['تدريب الإدارة العليا على الحوكمة الأمنية وإدارة المخاطر السيبرانية', 'Executive training on security governance and cyber risk management'],
-      ['إصدار نشرات توعية شهرية تغطي التهديدات الحالية والنصائح الأمنية', 'Monthly awareness bulletins covering current threats and security tips'],
-      ['إطلاق حملات توعية خاصة في المناسبات (شهر التوعية، اليوم العالمي لأمن المعلومات)', 'Special awareness campaigns during events (awareness month, world information security day)'],
-      ['قياس فعالية البرنامج بنسبة اجتياز الاختبارات ونسبة النقر في محاكاة التصيد', 'Measure program effectiveness: test pass rates, phishing click rates'],
-      ['إنشاء بوابة تعلم إلكتروني لأمن المعلومات متاحة لجميع الموظفين', 'Establish e-learning portal for information security accessible to all employees'],
-      ['تدريب متخصص لمن يتعامل مع بيانات حساسة أو شخصية', 'Specialized training for staff handling sensitive or personal data'],
-      ['مكافأة الموظفين الذين يبلغون عن حوادث أو تهديدات أمنية', 'Recognize employees who report incidents or threats (positive reinforcement)'],
-      ['تقديم تقرير عن برنامج التوعية إلى لجنة أمن المعلومات كل ربع سنة', 'Quarterly awareness program report to information security committee']
+      ['تدريب إلزامي عند الالتحاق يغطي السياسات الأمنية والتصنيف والتصيد والإبلاغ عن الحوادث', 'Give mandatory training on joining that covers security policies, classification, phishing and incident reporting'],
+      ['تدريب تنشيطي سنوي لجميع الموظفين ينتهي باختبار تقييم', 'Give all employees refresher training every year, ending with a test'],
+      ['محاكاة التصيد كل ربع سنة مع تدريب إضافي لمن يقع فيها', 'Simulate phishing every quarter, with extra training for those who fall for it'],
+      ['تدريب متقدم للفريق التقني على اختبار الاختراق والاستجابة للحوادث والتحقيق الرقمي', 'Give the technical team advanced training in penetration testing, incident response and digital forensics'],
+      ['تدريب الإدارة العليا على الحوكمة الأمنية وإدارة المخاطر السيبرانية', 'Train executives on security governance and cyber risk management'],
+      ['إصدار نشرات توعية شهرية تغطي التهديدات الحالية والنصائح الأمنية', 'Publish a monthly bulletin on current threats, with security advice'],
+      ['إطلاق حملات توعية خاصة في المناسبات (شهر التوعية، اليوم العالمي لأمن المعلومات)', 'Run special campaigns on occasions such as awareness month and the world information security day'],
+      ['قياس فعالية البرنامج بنسبة اجتياز الاختبارات ونسبة النقر في محاكاة التصيد', 'Measure the program by the pass rate of its tests and the click rate in phishing simulations'],
+      ['إنشاء بوابة تعلم إلكتروني لأمن المعلومات متاحة لجميع الموظفين', 'Set up an e-learning portal for information security that is available to all employees'],
+      ['تدريب متخصص لمن يتعامل مع بيانات حساسة أو شخصية', 'Give specialized training to those who handle sensitive or personal data'],
+      ['مكافأة الموظفين الذين يبلغون عن حوادث أو تهديدات أمنية', 'Reward employees who report security incidents or threats'],
+      ['تقديم تقرير عن برنامج التوعية إلى لجنة أمن المعلومات كل ربع سنة', 'Report on the awareness program to the information security committee every quarter']
     ],
     ref: 'CORF 4.5.2 | ISO 27001 A.6.3 | NIST CSF PR.AT | NIST SP 800-50 | CIS Control 14' },
   { id: 18, group: 'ops', type: 'policy', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -704,18 +717,18 @@ const POLICIES = [
     purpose: ['تنظم جمع السجلات الأمنية وحفظها وتحليلها ومراقبتها، لكشف التهديدات والاستجابة لها.', 'Governs how security logs are collected, retained, analyzed and monitored, to detect threats and respond to them.'],
     scope: ['جميع الأنظمة والأجهزة والتطبيقات والبنية التحتية للشبكة.', 'All systems, devices, applications and network infrastructure.'],
     rules: [
-      ['تجميع السجلات من جميع المصادر في نظام SIEM مركزي', 'Centralize logs from all sources in SIEM'],
-      ['مراقبة الأحداث الأمنية على مدار الساعة (24/7) في مركز العمليات الأمنية (SOC)', '24/7 security event monitoring via SOC'],
-      ['الاحتفاظ بالسجلات سنة على الأقل، وإبقاء آخر 90 يوما منها جاهزة للبحث', 'Retain logs for at least 1 year, with the last 90 days ready to search'],
-      ['حماية السجلات من التعديل والحذف بالتخزين غير القابل للتعديل (WORM) أو التوقيع الرقمي', 'Protect logs from modification/deletion using WORM storage or digital signing'],
-      ['ضبط الوقت في جميع الأنظمة ببروتوكول NTP من مصدر موثوق بفارق لا يزيد على ثانية واحدة', 'Synchronize time on all systems via NTP from a trusted source, within 1 second'],
-      ['كتابة قواعد الربط بين الأحداث (Correlation Rules) لكشف الأنماط المشبوهة', 'Create correlation rules for detecting suspicious patterns'],
-      ['تسجيل أحداث الدخول والخروج وتغيير الصلاحيات والوصول إلى البيانات الحساسة وتغيير الإعدادات', 'Log: login/logout, permission changes, sensitive data access, configuration changes'],
-      ['وضع إجراءات تصعيد واضحة للتنبيهات: P1 فورا، P2 خلال ساعة، P3 خلال يوم عمل', 'Clear escalation procedures: P1 immediate, P2 within 1 hour, P3 within 1 business day'],
-      ['مراجعة السجلات الحرجة يوميا ومعالجة التنبيهات بحسب الأولوية', 'Daily critical log review with priority-based alert handling'],
-      ['إجراء صيد التهديدات (Threat Hunting) استباقيا كل شهر بحثا عن مؤشرات الاختراق (IOCs)', 'Monthly proactive threat hunting for IOCs'],
-      ['ربط مصادر استخبارات التهديدات (Threat Intelligence Feeds) بنظام SIEM', 'Integrate threat intelligence feeds with SIEM'],
-      ['إنشاء لوحة متابعة للمقاييس الأمنية تعرض على الإدارة شهريا', 'Create security metrics dashboard presented to management monthly']
+      ['تجميع السجلات من جميع المصادر في نظام SIEM مركزي', 'Collect the logs of every source in a central SIEM'],
+      ['مراقبة الأحداث الأمنية على مدار الساعة (24/7) في مركز العمليات الأمنية (SOC)', 'Monitor security events around the clock from the security operations center (SOC)'],
+      ['الاحتفاظ بالسجلات سنة على الأقل، وإبقاء آخر 90 يوما منها جاهزة للبحث', 'Keep logs for at least one year, with the last 90 days ready to search'],
+      ['حماية السجلات من التعديل والحذف بالتخزين غير القابل للتعديل (WORM) أو التوقيع الرقمي', 'Protect logs from change and deletion with write-once storage (WORM) or digital signatures'],
+      ['ضبط الوقت في جميع الأنظمة ببروتوكول NTP من مصدر موثوق بفارق لا يزيد على ثانية واحدة', 'Synchronize the time of all systems by NTP from a trusted source, to within one second'],
+      ['كتابة قواعد الربط بين الأحداث (Correlation Rules) لكشف الأنماط المشبوهة', 'Write correlation rules that detect suspicious patterns'],
+      ['تسجيل أحداث الدخول والخروج وتغيير الصلاحيات والوصول إلى البيانات الحساسة وتغيير الإعدادات', 'Log sign-ins and sign-outs, changes of permission, access to sensitive data and changes of configuration'],
+      ['وضع إجراءات تصعيد واضحة للتنبيهات: P1 فورا، P2 خلال ساعة، P3 خلال يوم عمل', 'Set clear escalation steps for alerts: P1 immediately, P2 within one hour, P3 within one business day'],
+      ['مراجعة السجلات الحرجة يوميا ومعالجة التنبيهات بحسب الأولوية', 'Review critical logs daily and handle alerts by priority'],
+      ['إجراء صيد التهديدات (Threat Hunting) استباقيا كل شهر بحثا عن مؤشرات الاختراق (IOCs)', 'Hunt for threats every month, looking for indicators of compromise (IOCs)'],
+      ['ربط مصادر استخبارات التهديدات (Threat Intelligence Feeds) بنظام SIEM', 'Connect threat intelligence feeds to the SIEM'],
+      ['إنشاء لوحة متابعة للمقاييس الأمنية تعرض على الإدارة شهريا', 'Build a dashboard of security metrics and present it to management every month']
     ],
     ref: 'CORF 5.12 | ISO 27001 A.8.15 to A.8.17 | NIST CSF DE.CM, DE.AE | NIST SP 800-92 | CIS Controls 8, 13 | NCSC Decision 2 of 2026, DE-1' },
   { id: 19, group: 'ops', type: 'policy', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso'],
@@ -723,18 +736,18 @@ const POLICIES = [
     purpose: ['تحدد ضوابط الحماية المادية والبيئية لمرافق تقنية المعلومات ومراكز البيانات.', 'Defines the physical and environmental controls for IT facilities and data centers.'],
     scope: ['مراكز البيانات وغرف الخوادم ومناطق العمل الحساسة ومناطق التخزين.', 'Data centers, server rooms, sensitive work areas and storage areas.'],
     rules: [
-      ['التحكم في دخول مراكز البيانات بأكثر من عامل (بطاقة وسمة حيوية)', 'Multi-factor access control (card + biometric) for data centers'],
-      ['تركيب كاميرات مراقبة عالية الدقة وحفظ تسجيلاتها 120 يوما بلا تعديل، وهي المدة التي يوجبها القانون رقم 61 لسنة 2015 على المنشآت التي يسري عليها', 'High-definition CCTV with recordings kept unaltered for 120 days, the period Law No. 61 of 2015 sets for the premises it covers'],
-      ['تركيب نظام مناسب للإنذار من الحريق وإخماده (FM-200 أو Novec 1230) في غرف الخوادم', 'Appropriate fire detection and suppression (FM-200 / Novec 1230) for server rooms'],
-      ['توفير تبريد احتياطي مع مراقبة الحرارة والرطوبة على مدار الساعة', 'Redundant cooling with 24/7 temperature and humidity monitoring'],
-      ['توفير مصدر احتياطي للكهرباء: UPS لدقائق ومولد ديزل لساعات، مع اختبار شهري', 'Backup power: UPS (minutes) + diesel generator (hours) with monthly testing'],
-      ['تسجيل دخول كل شخص وخروجه إلكترونيا ومرافقة الزوار في كل وقت', 'Electronic access log for all entries/exits with visitor escort at all times'],
-      ['فصل مناطق الاستقبال والزوار عن المناطق الآمنة بأبواب مراقبة', 'Separate reception/visitor areas from secure zones with monitored doors'],
-      ['قصر دخول غرف الخوادم على الموظفين المعتمدين ومراجعة قائمتهم كل ربع سنة', 'Restrict server room access to authorized personnel with quarterly review'],
-      ['تركيب نظام لكشف تسرب المياه في غرف الخوادم ومراكز البيانات', 'Water leak detection in server rooms and data centers'],
-      ['تطبيق سياسة المكتب النظيف (Clear Desk) وحفظ المستندات الحساسة في خزائن مقفلة', 'Clear desk policy with sensitive documents locked in cabinets'],
+      ['التحكم في دخول مراكز البيانات بأكثر من عامل (بطاقة وسمة حيوية)', 'Control entry to data centers with more than one factor (card and biometric)'],
+      ['تركيب كاميرات مراقبة عالية الدقة وحفظ تسجيلاتها 120 يوما بلا تعديل، وهي المدة التي يوجبها القانون رقم 61 لسنة 2015 على المنشآت التي يسري عليها', 'Install high-definition cameras and keep their recordings unaltered for 120 days, the period Law No. 61 of 2015 requires of the premises it covers'],
+      ['تركيب نظام مناسب للإنذار من الحريق وإخماده (FM-200 أو Novec 1230) في غرف الخوادم', 'Install suitable fire detection and suppression (FM-200, Novec 1230) in server rooms'],
+      ['توفير تبريد احتياطي مع مراقبة الحرارة والرطوبة على مدار الساعة', 'Provide backup cooling and monitor temperature and humidity around the clock'],
+      ['توفير مصدر احتياطي للكهرباء: UPS لدقائق ومولد ديزل لساعات، مع اختبار شهري', 'Provide backup power: a UPS for minutes and a diesel generator for hours, tested every month'],
+      ['تسجيل دخول كل شخص وخروجه إلكترونيا ومرافقة الزوار في كل وقت', 'Record every entry and exit electronically, and escort visitors at all times'],
+      ['فصل مناطق الاستقبال والزوار عن المناطق الآمنة بأبواب مراقبة', 'Separate reception and visitor areas from secure areas with monitored doors'],
+      ['قصر دخول غرف الخوادم على الموظفين المعتمدين ومراجعة قائمتهم كل ربع سنة', 'Limit entry to server rooms to authorized staff and review the list every quarter'],
+      ['تركيب نظام لكشف تسرب المياه في غرف الخوادم ومراكز البيانات', 'Install water leak detection in server rooms and data centers'],
+      ['تطبيق سياسة المكتب النظيف (Clear Desk) وحفظ المستندات الحساسة في خزائن مقفلة', 'Apply a clear desk policy and keep sensitive documents in locked cabinets'],
       ['حماية الكابلات والبنية التحتية من العبث والوصول غير المصرح به', 'Protect cables and infrastructure from tampering and unauthorized access'],
-      ['إجراء تدريبات إخلاء دورية والتأكد من سلامة مخارج الطوارئ', 'Regular evacuation drills and emergency exit safety verification']
+      ['إجراء تدريبات إخلاء دورية والتأكد من سلامة مخارج الطوارئ', 'Run evacuation drills at set intervals and check that emergency exits are safe']
     ],
     ref: 'CORF 5.14.1 | ISO 27001 A.7.1 to A.7.14 | NIST CSF PR.AA, PR.IR | Law No. 61 of 2015 on security cameras, amended by Decree-Law No. 76 of 2026' },
   { id: 20, group: 'ops', type: 'policy', org: ['gov', 'fin', 'priv', 'sme'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -742,18 +755,18 @@ const POLICIES = [
     purpose: ['تنظم عمليات النسخ الاحتياطي واستعادة البيانات، لضمان التعافي إذا فقدت البيانات.', 'Governs backup and restoration, so that lost data can be recovered.'],
     scope: ['جميع البيانات والأنظمة الحيوية وقواعد البيانات والإعدادات.', 'All critical data and systems, databases and configurations.'],
     rules: [
-      ['تطبيق قاعدة 3-2-1: ثلاث نسخ على نوعين من الوسائط، إحداها في موقع بعيد جغرافيا', 'Apply 3-2-1 rule: 3 copies, 2 different media, 1 geographically separate'],
-      ['نسخ البيانات الحيوية احتياطيا كل يوم نسخا تزايديا (Incremental)', 'Daily incremental backup for critical data'],
-      ['نسخ جميع الأنظمة احتياطيا كل أسبوع نسخا كاملا (Full)', 'Weekly full backup for all systems'],
-      ['تشفير جميع النسخ الاحتياطية بخوارزمية AES-256', 'Encrypt all backups using AES-256'],
-      ['اختبار استعادة البيانات كل ربع سنة وتوثيق النتائج وزمن الاستعادة', 'Quarterly restoration testing with documented results and recovery time'],
-      ['حفظ نسخة في موقع جغرافي منفصل (Offsite) أو في سحابة معتمدة', 'Offsite copy at geographically separate location or approved cloud'],
-      ['متابعة نجاح النسخ الاحتياطي يوميا والتنبيه فورا عند فشله', 'Daily monitoring of backup success/failure with immediate failure alerts'],
-      ['عزل النسخ الاحتياطية عن الشبكة لحمايتها من برمجيات الفدية (Air-gapped/Immutable)', 'Isolate backups from network for ransomware protection (air-gapped/immutable)'],
-      ['توثيق إجراءات الاستعادة لكل نظام حيوي وتحديد المسؤولين عنها', 'Document restoration procedures per critical system with responsible personnel'],
-      ['مراجعة سياسة الاحتفاظ بالنسخ الاحتياطية سنويا وتحديثها', 'Annual backup retention policy review and update'],
-      ['نسخ إعدادات الأجهزة والشبكة احتياطيا (Configuration Backup)', 'Configuration backup for devices and network equipment'],
-      ['ترتيب أولوية استعادة الأنظمة وفق نتائج تحليل الأثر على الأعمال (BIA)', 'Prioritize restoration based on BIA results']
+      ['تطبيق قاعدة 3-2-1: ثلاث نسخ على نوعين من الوسائط، إحداها في موقع بعيد جغرافيا', 'Follow the 3-2-1 rule: three copies, on two kinds of media, one of them in a distant location'],
+      ['نسخ البيانات الحيوية احتياطيا كل يوم نسخا تزايديا (Incremental)', 'Back up critical data incrementally every day'],
+      ['نسخ جميع الأنظمة احتياطيا كل أسبوع نسخا كاملا (Full)', 'Back up all systems in full every week'],
+      ['تشفير جميع النسخ الاحتياطية بخوارزمية AES-256', 'Encrypt all backups with AES-256'],
+      ['اختبار استعادة البيانات كل ربع سنة وتوثيق النتائج وزمن الاستعادة', 'Test restoring data every quarter and document the result and the time it took'],
+      ['حفظ نسخة في موقع جغرافي منفصل (Offsite) أو في سحابة معتمدة', 'Keep a copy in a separate geographical location or in an approved cloud'],
+      ['متابعة نجاح النسخ الاحتياطي يوميا والتنبيه فورا عند فشله', 'Check every day that backups succeeded, and raise an alert at once when one fails'],
+      ['عزل النسخ الاحتياطية عن الشبكة لحمايتها من برمجيات الفدية (Air-gapped/Immutable)', 'Isolate backups from the network to protect them from ransomware (air-gapped, immutable)'],
+      ['توثيق إجراءات الاستعادة لكل نظام حيوي وتحديد المسؤولين عنها', 'Document the restoration steps for each critical system and who is responsible for them'],
+      ['مراجعة سياسة الاحتفاظ بالنسخ الاحتياطية سنويا وتحديثها', 'Review the retention policy for backups every year and update it'],
+      ['نسخ إعدادات الأجهزة والشبكة احتياطيا (Configuration Backup)', 'Back up the configuration of devices and of the network'],
+      ['ترتيب أولوية استعادة الأنظمة وفق نتائج تحليل الأثر على الأعمال (BIA)', 'Order the restoration of systems by the results of the business impact analysis (BIA)']
     ],
     ref: 'CORF 9.1.2 | ISO 27001 A.8.13 | NIST CSF PR.DS, RC.RP | CIS Control 11' },
   { id: 21, group: 'tech', type: 'policy', org: ['gov', 'fin', 'priv', 'sme'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -761,17 +774,17 @@ const POLICIES = [
     purpose: ['تحدد ضوابط الاستخدام الآمن للبريد الإلكتروني وحمايته من التهديدات.', 'Defines the controls for using email safely and protecting it from threats.'],
     scope: ['جميع حسابات البريد الإلكتروني في المؤسسة.', 'All of the organization’s email accounts.'],
     rules: [
-      ['تفعيل SPF وDKIM وDMARC لحماية النطاق من الانتحال', 'Enable SPF, DKIM, and DMARC for domain spoofing protection'],
-      ['ترشيح البريد بنظام متقدم يوقف البرمجيات الخبيثة وروابط التصيد', 'Advanced email filtering for malware and phishing links'],
-      ['حظر استخدام بريد المؤسسة لأغراض شخصية أو للتسجيل في مواقع لا تخص العمل', 'Prohibit personal use of corporate email or registering on non-corporate sites'],
-      ['تشفير المرفقات السرية قبل إرسالها أو استخدام بوابة بريد آمنة', 'Encrypt confidential attachments or use secure email gateway'],
-      ['حظر إعادة التوجيه الآلي إلى بريد خارجي', 'Block automatic external email forwarding'],
-      ['أرشفة البريد وفق سياسة الاحتفاظ المعتمدة', 'Archive email per approved retention policy'],
-      ['فحص جميع المرفقات في بيئة معزولة (Sandbox) قبل تسليمها', 'Sandbox all attachments before delivery'],
-      ['تحديد حجم أقصى للمرفقات وحظر أنواع الملفات الخطرة (.exe و.bat و.ps1)', 'Set maximum attachment size and block dangerous file types (.exe, .bat, .ps1)'],
-      ['تدريب الموظفين على تمييز رسائل التصيد والإبلاغ عنها', 'Train employees to identify and report phishing emails'],
-      ['اعتماد توقيع بريد موحد للمؤسسة في جميع الرسائل الصادرة', 'Apply unified corporate email signature for all outbound messages'],
-      ['مراقبة الأنماط غير المعتادة في إرسال البريد لكشف تسريب البيانات (Data Exfiltration)', 'Monitor unusual email sending patterns (data exfiltration detection)']
+      ['تفعيل SPF وDKIM وDMARC لحماية النطاق من الانتحال', 'Turn on SPF, DKIM and DMARC to protect the domain from spoofing'],
+      ['ترشيح البريد بنظام متقدم يوقف البرمجيات الخبيثة وروابط التصيد', 'Filter email with an advanced system that stops malware and phishing links'],
+      ['حظر استخدام بريد المؤسسة لأغراض شخصية أو للتسجيل في مواقع لا تخص العمل', 'Prohibit using the organization’s email for personal purposes or to register on sites unrelated to work'],
+      ['تشفير المرفقات السرية قبل إرسالها أو استخدام بوابة بريد آمنة', 'Encrypt confidential attachments before sending them, or use a secure email gateway'],
+      ['حظر إعادة التوجيه الآلي إلى بريد خارجي', 'Block automatic forwarding to external mailboxes'],
+      ['أرشفة البريد وفق سياسة الاحتفاظ المعتمدة', 'Archive email under the approved retention policy'],
+      ['فحص جميع المرفقات في بيئة معزولة (Sandbox) قبل تسليمها', 'Open every attachment in a sandbox before it is delivered'],
+      ['تحديد حجم أقصى للمرفقات وحظر أنواع الملفات الخطرة (.exe و.bat و.ps1)', 'Set a maximum size for attachments and block dangerous file types (.exe, .bat, .ps1)'],
+      ['تدريب الموظفين على تمييز رسائل التصيد والإبلاغ عنها', 'Train employees to recognize phishing messages and report them'],
+      ['اعتماد توقيع بريد موحد للمؤسسة في جميع الرسائل الصادرة', 'Use one email signature for the organization in all outgoing messages'],
+      ['مراقبة الأنماط غير المعتادة في إرسال البريد لكشف تسريب البيانات (Data Exfiltration)', 'Watch for unusual patterns in outgoing email that may show data being taken out']
     ],
     ref: 'CORF 5.5 | ISO 27001 A.5.14, A.8.7, A.8.12 | NIST CSF PR.DS | NIST SP 800-177 | CIS Control 9' },
   { id: 22, group: 'gov', type: 'policy', org: ['gov', 'fin', 'priv', 'sme'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -779,18 +792,18 @@ const POLICIES = [
     purpose: ['تحدد المقبول والمحظور في استخدام موارد تقنية المعلومات في المؤسسة.', 'Defines what is acceptable and what is prohibited when using the organization’s IT resources.'],
     scope: ['كل من يستخدم موارد تقنية المعلومات في المؤسسة.', 'Everyone who uses the organization’s IT resources.'],
     rules: [
-      ['استخدام الموارد التقنية لأغراض العمل المشروعة فقط', 'Use IT resources for legitimate business purposes only'],
-      ['حظر تثبيت برمجيات لم تصرح بها إدارة تقنية المعلومات وحظر تشغيلها', 'Prohibit installing or running unauthorized software'],
-      ['حظر مشاركة بيانات الدخول أو كلمات المرور مع أي شخص، ومنهم الزملاء', 'Prohibit sharing credentials or passwords with anyone including colleagues'],
-      ['إبلاغ فريق أمن المعلومات فورا بأي حادثة أمنية مشتبه فيها', 'Immediately report suspected security incidents to security team'],
-      ['احترام حقوق الملكية الفكرية وعدم نسخ البرمجيات بلا ترخيص', 'Respect intellectual property rights, no unauthorized software copying'],
-      ['حظر استخدام موارد المؤسسة للوصول إلى محتوى غير لائق أو مخالف للقانون', 'Prohibit accessing inappropriate or illegal content using corporate resources'],
-      ['حظر محاولة التحايل على الضوابط الأمنية أو الوصول إلى أنظمة غير مصرح بها', 'Prohibit attempting to bypass security controls or access unauthorized systems'],
-      ['قفل الجهاز عند مغادرة المكتب ولو لوقت قصير', 'Lock device when leaving workstation even briefly'],
-      ['عدم توصيل الأجهزة الشخصية بشبكة المؤسسة بلا إذن', 'Do not connect personal devices to corporate network without authorization'],
-      ['حظر إرسال المعلومات السرية في قنوات غير آمنة', 'Prohibit sending confidential information via insecure channels'],
-      ['الالتزام بسياسة المكتب النظيف وعدم ترك المستندات السرية مكشوفة', 'Comply with clear desk policy, no exposed confidential documents'],
-      ['حق المؤسسة في مراقبة استخدام مواردها التقنية وفق القوانين واللوائح المعمول بها', 'Organization right to monitor IT resource usage per applicable regulations']
+      ['استخدام الموارد التقنية لأغراض العمل المشروعة فقط', 'Use IT resources for legitimate work only'],
+      ['حظر تثبيت برمجيات لم تصرح بها إدارة تقنية المعلومات وحظر تشغيلها', 'Do not install or run software that the IT department has not authorized'],
+      ['حظر مشاركة بيانات الدخول أو كلمات المرور مع أي شخص، ومنهم الزملاء', 'Do not share sign-in details or passwords with anyone, colleagues included'],
+      ['إبلاغ فريق أمن المعلومات فورا بأي حادثة أمنية مشتبه فيها', 'Report any suspected security incident to the security team at once'],
+      ['احترام حقوق الملكية الفكرية وعدم نسخ البرمجيات بلا ترخيص', 'Respect intellectual property and do not copy software without a license'],
+      ['حظر استخدام موارد المؤسسة للوصول إلى محتوى غير لائق أو مخالف للقانون', 'Do not use the organization’s resources to reach indecent or illegal content'],
+      ['حظر محاولة التحايل على الضوابط الأمنية أو الوصول إلى أنظمة غير مصرح بها', 'Do not try to get around security controls or to reach systems without authorization'],
+      ['قفل الجهاز عند مغادرة المكتب ولو لوقت قصير', 'Lock your device when you leave your desk, even briefly'],
+      ['عدم توصيل الأجهزة الشخصية بشبكة المؤسسة بلا إذن', 'Do not connect personal devices to the organization’s network without permission'],
+      ['حظر إرسال المعلومات السرية في قنوات غير آمنة', 'Do not send confidential information through insecure channels'],
+      ['الالتزام بسياسة المكتب النظيف وعدم ترك المستندات السرية مكشوفة', 'Keep to the clear desk policy and do not leave confidential documents exposed'],
+      ['حق المؤسسة في مراقبة استخدام مواردها التقنية وفق القوانين واللوائح المعمول بها', 'The organization has the right to monitor the use of its IT resources, within the laws and regulations in force']
     ],
     ref: 'CORF 5.2.4 | ISO 27001 A.5.10 | NIST CSF GV.PO, PR.AT | CIS Control 14' },
   { id: 23, group: 'ops', type: 'procedure', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -798,17 +811,17 @@ const POLICIES = [
     purpose: ['تنظم إدارة التغيير في الأنظمة والبنية التحتية، حتى لا يضر أي تغيير بالتوافر أو الأمن.', 'Governs changes to systems and infrastructure, so that no change harms availability or security.'],
     scope: ['جميع التغييرات على أنظمة الإنتاج وبيئاته.', 'All changes to production systems and environments.'],
     rules: [
-      ['تقديم طلب تغيير رسمي (RFC) يتضمن الوصف والمبرر والأثر وخطة التنفيذ وخطة التراجع', 'Formal RFC: description, justification, impact, execution plan, rollback plan'],
-      ['تقييم المخاطر والأثر الأمني قبل اعتماد أي تغيير', 'Risk and security impact assessment before approval'],
-      ['اعتماد التغيير من لجنة التغيير (CAB) قبل تنفيذه', 'CAB approval before implementation'],
-      ['اختبار التغيير في بيئة معزولة مطابقة لبيئة الإنتاج قبل تطبيقه', 'Test in staging environment matching production'],
-      ['إعداد خطة تراجع مفصلة (Rollback Plan) جاهزة للتنفيذ عند الفشل', 'Detailed rollback plan ready for execution on failure'],
-      ['تنفيذ التغييرات الرئيسية خارج ساعات العمل أو في أوقات الصيانة المعتمدة', 'Major changes outside business hours or approved maintenance windows'],
-      ['توثيق جميع التغييرات في سجل مركزي محدث', 'Document all changes in centralized updated register'],
-      ['إخطار المعنيين والمتأثرين جميعا قبل التغيير وبعده', 'Notify all stakeholders before and after change'],
-      ['مراجعة التغييرات الكبيرة بعد تنفيذها (PIR) خلال 5 أيام عمل', 'Post-Implementation Review (PIR) for major changes within 5 business days'],
-      ['تنفيذ التغييرات الطارئة في مسار مختصر وتوثيقها خلال 24 ساعة', 'Emergency changes via expedited path with documentation within 24 hours'],
-      ['ربط إدارة التغيير بنظام التذاكر (ITSM) لضمان التتبع', 'Link change management to ticketing/ITSM system for tracking']
+      ['تقديم طلب تغيير رسمي (RFC) يتضمن الوصف والمبرر والأثر وخطة التنفيذ وخطة التراجع', 'Submit a formal request for change (RFC) with its description, reason, impact, execution plan and rollback plan'],
+      ['تقييم المخاطر والأثر الأمني قبل اعتماد أي تغيير', 'Assess the risk and the security impact before any change is approved'],
+      ['اعتماد التغيير من لجنة التغيير (CAB) قبل تنفيذه', 'Have the change advisory board (CAB) approve the change before it is carried out'],
+      ['اختبار التغيير في بيئة معزولة مطابقة لبيئة الإنتاج قبل تطبيقه', 'Test the change in an isolated environment that matches production'],
+      ['إعداد خطة تراجع مفصلة (Rollback Plan) جاهزة للتنفيذ عند الفشل', 'Prepare a detailed rollback plan that can be run at once if the change fails'],
+      ['تنفيذ التغييرات الرئيسية خارج ساعات العمل أو في أوقات الصيانة المعتمدة', 'Carry out major changes outside working hours or in approved maintenance windows'],
+      ['توثيق جميع التغييرات في سجل مركزي محدث', 'Document all changes in a central, up-to-date register'],
+      ['إخطار المعنيين والمتأثرين جميعا قبل التغيير وبعده', 'Notify everyone concerned or affected before the change and after it'],
+      ['مراجعة التغييرات الكبيرة بعد تنفيذها (PIR) خلال 5 أيام عمل', 'Review major changes after they are made (PIR), within 5 working days'],
+      ['تنفيذ التغييرات الطارئة في مسار مختصر وتوثيقها خلال 24 ساعة', 'Run emergency changes on a shorter path and document them within 24 hours'],
+      ['ربط إدارة التغيير بنظام التذاكر (ITSM) لضمان التتبع', 'Link change management to the ticketing system (ITSM) so that every change can be traced']
     ],
     ref: 'CORF 5.9 | ISO 27001 A.8.32 | NIST CSF ID.RA, PR.PS | CIS Control 4' },
   { id: 24, group: 'tech', type: 'policy', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -816,16 +829,16 @@ const POLICIES = [
     purpose: ['تنظم جرد الأصول التقنية والمعلوماتية وتصنيفها وتتبعها في مراحل عمرها كلها.', 'Governs how IT and information assets are inventoried, classified and tracked through their whole life.'],
     scope: ['جميع الأجهزة والبرمجيات والبيانات والبنية التحتية والتراخيص.', 'All hardware, software, data, infrastructure and licenses.'],
     rules: [
-      ['إنشاء سجل مركزي محدث يضم جميع الأصول التقنية', 'Maintain a current central register covering all IT assets'],
-      ['تعيين مالك مسؤول لكل أصل معلوماتي', 'Assign responsible owner for each information asset'],
-      ['إجراء جرد كامل للأصول كل 6 أشهر ومطابقته بالسجل', 'Full asset inventory every 6 months with register reconciliation'],
-      ['تحديد مراحل عمر الأصل: الاستلام، التسجيل، التشغيل، الصيانة، الإتلاف', 'Define complete asset lifecycle: acquisition, registration, operation, maintenance, disposal'],
-      ['ربط كل أصل بمستوى تصنيف المعلومات المخزنة عليه', 'Link each asset to classification level of stored information'],
-      ['إدارة تراخيص البرمجيات ومتابعة الالتزام بشروط استخدامها', 'Manage software licenses and monitor usage compliance'],
-      ['إتلاف الأصول إتلافا آمنا عند نهاية عمرها (NIST SP 800-88)', 'Secure asset disposal at end-of-life (NIST SP 800-88)'],
-      ['إدارة الأجهزة الشخصية (BYOD) بضوابط محددة في نظام MDM', 'Manage BYOD devices with defined controls via MDM'],
-      ['تتبع الأصول المتنقلة (الأجهزة المحمولة) بنظام مركزي', 'Track mobile assets using centralized tracking system'],
-      ['توثيق جميع عمليات نقل الأصول وإعارتها وإتلافها', 'Document all asset transfers, loans, and disposal operations']
+      ['إنشاء سجل مركزي محدث يضم جميع الأصول التقنية', 'Keep a central, up-to-date register of all IT assets'],
+      ['تعيين مالك مسؤول لكل أصل معلوماتي', 'Assign each information asset a responsible owner'],
+      ['إجراء جرد كامل للأصول كل 6 أشهر ومطابقته بالسجل', 'Take a full inventory every 6 months and reconcile it with the register'],
+      ['تحديد مراحل عمر الأصل: الاستلام، التسجيل، التشغيل، الصيانة، الإتلاف', 'Define the stages of an asset’s life: acquisition, registration, operation, maintenance, disposal'],
+      ['ربط كل أصل بمستوى تصنيف المعلومات المخزنة عليه', 'Tie each asset to the classification of the information stored on it'],
+      ['إدارة تراخيص البرمجيات ومتابعة الالتزام بشروط استخدامها', 'Manage software licenses and check compliance with their terms'],
+      ['إتلاف الأصول إتلافا آمنا عند نهاية عمرها (NIST SP 800-88)', 'Dispose of assets securely at the end of their life (NIST SP 800-88)'],
+      ['إدارة الأجهزة الشخصية (BYOD) بضوابط محددة في نظام MDM', 'Manage personal devices (BYOD) with set controls in the MDM system'],
+      ['تتبع الأصول المتنقلة (الأجهزة المحمولة) بنظام مركزي', 'Track mobile assets in a central system'],
+      ['توثيق جميع عمليات نقل الأصول وإعارتها وإتلافها', 'Document every transfer, loan and disposal of an asset']
     ],
     ref: 'CORF 5.2 | ISO 27001 A.5.9 to A.5.11, A.7.14 | NIST CSF ID.AM | NIST SP 800-88 | CIS Controls 1, 2' },
   { id: 25, group: 'tech', type: 'standard', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -833,17 +846,17 @@ const POLICIES = [
     purpose: ['يحدد الإعدادات الأساسية الآمنة للأنظمة والخوادم ومعدات الشبكة.', 'Defines the secure baseline configuration of systems, servers and network equipment.'],
     scope: ['جميع الخوادم ومحطات العمل ومعدات الشبكة وقواعد البيانات.', 'All servers, workstations, network equipment and databases.'],
     rules: [
-      ['اعتماد معايير CIS Benchmarks أساسا لإعداد جميع الأنظمة', 'Apply CIS Benchmarks as baseline for all systems'],
-      ['تعطيل جميع الخدمات والمنافذ غير الضرورية', 'Disable all unnecessary services and ports'],
+      ['اعتماد معايير CIS Benchmarks أساسا لإعداد جميع الأنظمة', 'Adopt the CIS Benchmarks as the basis for configuring all systems'],
+      ['تعطيل جميع الخدمات والمنافذ غير الضرورية', 'Disable every service and port that is not needed'],
       ['إزالة الحسابات والبرمجيات الافتراضية أو تعطيلها', 'Remove or disable default accounts and software'],
-      ['تقييد صلاحيات المسؤول (Admin/Root) وتسجيل جميع عملياته', 'Restrict admin/root privileges and log all operations'],
-      ['تفعيل سجلات التدقيق (Audit Logging) على جميع الأنظمة', 'Enable audit logging on all systems'],
-      ['فحص الإعدادات آليا كل شهر بأدوات SCAP أو CIS-CAT', 'Automated configuration scanning via SCAP/CIS-CAT monthly'],
-      ['توثيق أي انحراف عن الإعدادات الأساسية مع المبرر والموافقة', 'Document any deviation from baseline with justification and approval'],
-      ['إنشاء صور مرجعية محصنة (Golden Images) لجميع أنظمة التشغيل', 'Create security-hardened golden images for all OS deployments'],
-      ['تطبيق أدلة التحصين (Hardening Guides) الخاصة بكل مصنع', 'Apply vendor-specific hardening guides'],
-      ['مراجعة الإعدادات الأساسية الآمنة سنويا وتحديثها', 'Annual security baseline review and update'],
-      ['تطبيق مبدأ أقل الخدمات (Minimal Services) على جميع الخوادم', 'Apply minimal services principle on all servers']
+      ['تقييد صلاحيات المسؤول (Admin/Root) وتسجيل جميع عملياته', 'Restrict administrator privileges (admin, root) and log everything done with them'],
+      ['تفعيل سجلات التدقيق (Audit Logging) على جميع الأنظمة', 'Turn on audit logging on all systems'],
+      ['فحص الإعدادات آليا كل شهر بأدوات SCAP أو CIS-CAT', 'Scan configurations automatically every month with SCAP or CIS-CAT'],
+      ['توثيق أي انحراف عن الإعدادات الأساسية مع المبرر والموافقة', 'Document any deviation from the baseline, with its reason and its approval'],
+      ['إنشاء صور مرجعية محصنة (Golden Images) لجميع أنظمة التشغيل', 'Build hardened golden images for all operating systems'],
+      ['تطبيق أدلة التحصين (Hardening Guides) الخاصة بكل مصنع', 'Apply each vendor’s hardening guides'],
+      ['مراجعة الإعدادات الأساسية الآمنة سنويا وتحديثها', 'Review the secure baseline every year and update it'],
+      ['الاقتصار على الخدمات اللازمة وحدها في جميع الخوادم', 'Run only the services that are needed on every server']
     ],
     ref: 'CORF 5.3.1 | ISO 27001 A.8.9 | NIST SP 800-128 | CIS Control 4' },
   { id: 26, group: 'tech', type: 'policy', org: ['gov', 'fin', 'priv', 'sme'], fw: ['corf', 'nist', 'iso'],
@@ -851,16 +864,16 @@ const POLICIES = [
     purpose: ['تحدد ضوابط إنشاء حسابات المؤسسة في مواقع التواصل الاجتماعي وإدارتها وحمايتها من الاختراق وإساءة الاستخدام.', 'Defines how the organization’s social media accounts are created, managed and protected from compromise and misuse.'],
     scope: ['الحسابات الرسمية للمؤسسة في جميع منصات التواصل الاجتماعي.', 'The organization’s official accounts on every social media platform.'],
     rules: [
-      ['تعيين مسؤول رسمي لإدارة حسابات التواصل الاجتماعي ونائب له', 'Designate official social media manager with backup'],
-      ['تفعيل المصادقة متعددة العوامل (MFA) في جميع حسابات المؤسسة', 'Enable MFA for all organizational accounts'],
-      ['وضع كلمة مرور قوية وفريدة لكل حساب وحفظها في برنامج إدارة كلمات المرور (Password Manager)', 'Unique strong passwords per account stored in password manager'],
-      ['قصر صلاحية النشر على الموظفين المعتمدين مع المراجعة قبل النشر', 'Restrict posting permissions to authorized staff with review before publishing'],
-      ['توثيق جميع الحسابات الرسمية في سجل مركزي مع بيانات الوصول إليها', 'Document all official accounts in central register with access data'],
-      ['مراجعة صلاحيات الوصول إلى الحسابات كل 3 أشهر', 'Review account access permissions every 3 months'],
-      ['حظر ربط حسابات المؤسسة بهواتف شخصية أو بريد شخصي', 'Prohibit linking corporate accounts to personal phones or email'],
-      ['وضع خطة استجابة لاختراق الحسابات تتضمن الإبلاغ والاسترجاع والتواصل مع الجمهور', 'Incident response plan for account compromise: report, recover, public communication'],
-      ['تدريب المسؤولين عن الحسابات على مخاطر الهندسة الاجتماعية والتصيد في مواقع التواصل', 'Train managers on social engineering and phishing via social media'],
-      ['رصد الحسابات المزيفة التي تنتحل هوية المؤسسة والإبلاغ عنها', 'Monitor and report fake accounts impersonating the organization']
+      ['تعيين مسؤول رسمي لإدارة حسابات التواصل الاجتماعي ونائب له', 'Appoint an official manager for the social media accounts, and a deputy'],
+      ['تفعيل المصادقة متعددة العوامل (MFA) في جميع حسابات المؤسسة', 'Turn on multi-factor authentication (MFA) on all of the organization’s accounts'],
+      ['وضع كلمة مرور قوية وفريدة لكل حساب وحفظها في برنامج إدارة كلمات المرور (Password Manager)', 'Give each account a strong, unique password and keep it in a password manager'],
+      ['قصر صلاحية النشر على الموظفين المعتمدين مع المراجعة قبل النشر', 'Limit publishing to authorized staff, with a review before anything is posted'],
+      ['توثيق جميع الحسابات الرسمية في سجل مركزي مع بيانات الوصول إليها', 'Record all official accounts in a central register, with their access details'],
+      ['مراجعة صلاحيات الوصول إلى الحسابات كل 3 أشهر', 'Review who can access the accounts every 3 months'],
+      ['حظر ربط حسابات المؤسسة بهواتف شخصية أو بريد شخصي', 'Do not link the organization’s accounts to personal phones or personal email'],
+      ['وضع خطة استجابة لاختراق الحسابات تتضمن الإبلاغ والاسترجاع والتواصل مع الجمهور', 'Write a response plan for a compromised account that covers reporting, recovery and what the public is told'],
+      ['تدريب المسؤولين عن الحسابات على مخاطر الهندسة الاجتماعية والتصيد في مواقع التواصل', 'Train those responsible for the accounts on social engineering and on phishing through social media'],
+      ['رصد الحسابات المزيفة التي تنتحل هوية المؤسسة والإبلاغ عنها', 'Watch for fake accounts that impersonate the organization and report them']
     ],
     ref: 'CORF 5.16.1 | ISO 27001 A.5.10, A.5.17 | NIST CSF PR.AA, PR.AT' },
   { id: 27, group: 'tech', type: 'policy', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -868,17 +881,17 @@ const POLICIES = [
     purpose: ['تحدد ضوابط حماية أجهزة إنترنت الأشياء (IoT) والتقنيات التشغيلية (OT) المتصلة بالشبكة.', 'Defines the controls that protect Internet of Things (IoT) devices and operational technology (OT) connected to the network.'],
     scope: ['جميع أجهزة إنترنت الأشياء والأنظمة التشغيلية والصناعية المتصلة بالشبكة.', 'All IoT devices and all operational and industrial systems connected to the network.'],
     rules: [
-      ['إنشاء سجل خاص بأجهزة IoT وOT يتضمن النوع والمصنع والبرمجيات الثابتة والموقع', 'Maintain dedicated IoT/OT asset register: type, vendor, firmware, location'],
-      ['عزل شبكة IoT وOT عن شبكة تقنية المعلومات بجدار حماية مخصص', 'Isolate IoT/OT network from IT network with dedicated firewall'],
-      ['تغيير جميع كلمات المرور الافتراضية في أجهزة IoT فور تركيبها', 'Change all default passwords on IoT devices immediately upon installation'],
-      ['تعطيل الخدمات والمنافذ غير الضرورية في أجهزة IoT', 'Disable unnecessary services and ports on IoT devices'],
-      ['تحديث البرمجيات الثابتة (Firmware) دوريا وفق توصيات المصنع', 'Regular firmware updates per vendor recommendations'],
-      ['تقييد اتصال أجهزة IoT بالخارج وحظر اتصالها المباشر بالإنترنت', 'Restrict IoT external connectivity, block direct internet access'],
-      ['مراقبة حركة بيانات IoT وOT لكشف السلوك غير المعتاد', 'Monitor IoT/OT traffic for anomalous behavior'],
-      ['تقييم أمن أجهزة IoT الجديدة قبل ربطها بالشبكة', 'Security assessment for new IoT devices before network connection'],
-      ['تشفير الاتصالات بين أجهزة IoT والخوادم متى أمكن', 'Encrypt IoT-to-server communications where possible'],
-      ['إجراء اختبار اختراق لبيئة IoT وOT سنويا', 'Annual penetration test of IoT/OT environment'],
-      ['تطبيق إرشادات IEC 62443 على الأنظمة الصناعية', 'Apply IEC 62443 guidelines for industrial systems']
+      ['إنشاء سجل خاص بأجهزة IoT وOT يتضمن النوع والمصنع والبرمجيات الثابتة والموقع', 'Keep a separate register of IoT and OT devices with their type, vendor, firmware and location'],
+      ['عزل شبكة IoT وOT عن شبكة تقنية المعلومات بجدار حماية مخصص', 'Isolate the IoT and OT network from the IT network with a dedicated firewall'],
+      ['تغيير جميع كلمات المرور الافتراضية في أجهزة IoT فور تركيبها', 'Change every default password on an IoT device as soon as it is installed'],
+      ['تعطيل الخدمات والمنافذ غير الضرورية في أجهزة IoT', 'Disable services and ports that are not needed on IoT devices'],
+      ['تحديث البرمجيات الثابتة (Firmware) دوريا وفق توصيات المصنع', 'Update firmware at set intervals, as the vendor recommends'],
+      ['تقييد اتصال أجهزة IoT بالخارج وحظر اتصالها المباشر بالإنترنت', 'Restrict what IoT devices can reach outside, and block direct connections to the internet'],
+      ['مراقبة حركة بيانات IoT وOT لكشف السلوك غير المعتاد', 'Monitor IoT and OT traffic for unusual behavior'],
+      ['تقييم أمن أجهزة IoT الجديدة قبل ربطها بالشبكة', 'Assess the security of new IoT devices before they join the network'],
+      ['تشفير الاتصالات بين أجهزة IoT والخوادم متى أمكن', 'Encrypt communication between IoT devices and servers where possible'],
+      ['إجراء اختبار اختراق لبيئة IoT وOT سنويا', 'Run a penetration test of the IoT and OT environment every year'],
+      ['تطبيق إرشادات IEC 62443 على الأنظمة الصناعية', 'Apply the IEC 62443 guidance to industrial systems']
     ],
     ref: 'CORF 5.14.2 | ISO 27001 A.8.20, A.8.22 | NIST CSF ID.AM, PR.IR | NIST SP 800-82 | CIS Controls 1, 12 | IEC 62443' },
   { id: 28, group: 'gov', type: 'guideline', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso'],
@@ -886,15 +899,15 @@ const POLICIES = [
     purpose: ['تضع إرشادات وضوابط أمنية لاستخدام الذكاء الاصطناعي والتقنيات الناشئة استخداما آمنا ومسؤولا.', 'Gives guidance and security controls for using artificial intelligence and emerging technology safely and responsibly.'],
     scope: ['جميع استخدامات الذكاء الاصطناعي والتقنيات الناشئة في المؤسسة.', 'All uses of artificial intelligence and emerging technology in the organization.'],
     rules: [
-      ['حظر مشاركة البيانات السرية أو الشخصية مع أدوات الذكاء الاصطناعي العامة', 'Prohibit sharing confidential or personal data with public AI tools'],
-      ['تقييم المخاطر قبل اعتماد أي أداة ذكاء اصطناعي جديدة', 'Risk assessment before adopting any new AI tool'],
-      ['اعتماد قائمة بأدوات الذكاء الاصطناعي المسموح باستخدامها', 'Maintain a list of approved AI tools'],
-      ['مراجعة مخرجات الذكاء الاصطناعي على يد موظف قبل اتخاذ القرارات المهمة', 'Human review of AI outputs before critical decisions'],
-      ['ضمان ألا تدرب نماذج الذكاء الاصطناعي على بيانات المؤسسة بلا إذن', 'Ensure AI models are not trained on organizational data without authorization'],
-      ['توثيق جميع استخدامات الذكاء الاصطناعي والغرض من كل منها', 'Document all AI use cases and their purposes'],
-      ['تطبيق مبادئ الخصوصية عند معالجة البيانات الشخصية في أنظمة الذكاء الاصطناعي', 'Apply privacy principles when processing personal data in AI systems'],
-      ['تقييم التحيز (Bias Assessment) في النماذج المستخدمة في اتخاذ القرارات', 'Bias assessment for AI models used in decision-making'],
-      ['تدريب الموظفين على الاستخدام الآمن والمسؤول لأدوات الذكاء الاصطناعي', 'Train employees on safe and responsible AI tool usage']
+      ['حظر مشاركة البيانات السرية أو الشخصية مع أدوات الذكاء الاصطناعي العامة', 'Do not share confidential or personal data with public AI tools'],
+      ['تقييم المخاطر قبل اعتماد أي أداة ذكاء اصطناعي جديدة', 'Assess the risk before adopting any new AI tool'],
+      ['اعتماد قائمة بأدوات الذكاء الاصطناعي المسموح باستخدامها', 'Keep a list of the AI tools that may be used'],
+      ['مراجعة مخرجات الذكاء الاصطناعي على يد موظف قبل اتخاذ القرارات المهمة', 'Have a person review AI output before any important decision'],
+      ['ضمان ألا تدرب نماذج الذكاء الاصطناعي على بيانات المؤسسة بلا إذن', 'Make sure AI models are not trained on the organization’s data without permission'],
+      ['توثيق جميع استخدامات الذكاء الاصطناعي والغرض من كل منها', 'Document every use of AI and its purpose'],
+      ['تطبيق مبادئ الخصوصية عند معالجة البيانات الشخصية في أنظمة الذكاء الاصطناعي', 'Apply privacy principles when AI systems process personal data'],
+      ['تقييم التحيز (Bias Assessment) في النماذج المستخدمة في اتخاذ القرارات', 'Assess bias in the models used to make decisions'],
+      ['تدريب الموظفين على الاستخدام الآمن والمسؤول لأدوات الذكاء الاصطناعي', 'Train employees to use AI tools safely and responsibly']
     ],
     ref: 'CORF 7.1.2 | ISO 27001 A.5.10, A.5.23 | ISO/IEC 42001 | NIST AI RMF' },
   { id: 29, group: 'tech', type: 'procedure', org: ['gov', 'fin', 'priv'], fw: ['corf', 'nist', 'iso', 'cis'],
@@ -902,15 +915,15 @@ const POLICIES = [
     purpose: ['تنظم ضبط الإعدادات الأمنية في الأنظمة والشبكات وتوثيقها ومراقبتها.', 'Governs how security settings on systems and networks are applied, documented and monitored.'],
     scope: ['جميع الخوادم وأجهزة الشبكة والتطبيقات.', 'All servers, network devices and applications.'],
     rules: [
-      ['وضع إعدادات أساسية آمنة (Security Baselines) لكل نوع من الأنظمة', 'Create security baselines for each system type'],
-      ['تطبيق الإعدادات الآمنة آليا بأدوات إدارة الإعدادات (Ansible أو SCCM أو GPO)', 'Apply secure settings automatically via configuration management tools (Ansible/SCCM/GPO)'],
-      ['فحص انحراف الإعدادات آليا كل أسبوع والتنبيه إليه فورا', 'Weekly automated configuration drift detection with immediate alerts'],
-      ['توثيق جميع تغييرات الإعدادات في سجل مركزي', 'Document all configuration changes in central register'],
-      ['ربط تغييرات الإعدادات بعملية إدارة التغيير (RFC)', 'Link configuration changes to change management process (RFC)'],
-      ['نسخ إعدادات جميع الأجهزة احتياطيا قبل أي تغيير', 'Backup all device configurations before any change'],
-      ['مراجعة الإعدادات الأساسية الآمنة سنويا', 'Annual security baseline review'],
-      ['فحص المطابقة لمعايير CIS Benchmarks شهريا', 'Monthly CIS Benchmark compliance scanning'],
-      ['حظر تعديل إعدادات الإنتاج يدويا بلا طلب تغيير (RFC) معتمد', 'Prohibit manual production configuration changes without approved RFC']
+      ['وضع إعدادات أساسية آمنة (Security Baselines) لكل نوع من الأنظمة', 'Set a secure baseline for each type of system'],
+      ['تطبيق الإعدادات الآمنة آليا بأدوات إدارة الإعدادات (Ansible أو SCCM أو GPO)', 'Apply the secure settings automatically with configuration management tools (Ansible, SCCM, GPO)'],
+      ['فحص انحراف الإعدادات آليا كل أسبوع والتنبيه إليه فورا', 'Scan for configuration drift automatically every week and raise an alert at once'],
+      ['توثيق جميع تغييرات الإعدادات في سجل مركزي', 'Document all configuration changes in a central register'],
+      ['ربط تغييرات الإعدادات بعملية إدارة التغيير (RFC)', 'Tie configuration changes to the change management process (RFC)'],
+      ['نسخ إعدادات جميع الأجهزة احتياطيا قبل أي تغيير', 'Back up the configuration of all devices before any change'],
+      ['مراجعة الإعدادات الأساسية الآمنة سنويا', 'Review the secure baselines every year'],
+      ['فحص المطابقة لمعايير CIS Benchmarks شهريا', 'Scan for compliance with the CIS Benchmarks every month'],
+      ['حظر تعديل إعدادات الإنتاج يدويا بلا طلب تغيير (RFC) معتمد', 'Do not change production settings by hand without an approved request for change (RFC)']
     ],
     ref: 'CORF 5.3.1 | ISO 27001 A.8.9 | NIST SP 800-128 | CIS Control 4' },
   { id: 30, group: 'tech', type: 'standard', org: ['gov', 'fin', 'priv'], fw: ['nist', 'iso', 'cis', 'citra'],
@@ -918,16 +931,16 @@ const POLICIES = [
     purpose: ['يحدد المتطلبات الأمنية لنشر الشبكات اللاسلكية وتشغيلها.', 'Defines the security requirements for deploying and operating wireless networks.'],
     scope: ['جميع الشبكات اللاسلكية في المؤسسة وشبكات الضيوف.', 'All of the organization’s wireless networks and its guest networks.'],
     rules: [
-      ['استخدام WPA3-Enterprise على الأقل مع مصادقة RADIUS/802.1X', 'WPA3-Enterprise minimum with RADIUS/802.1X authentication'],
-      ['فصل شبكة الضيوف فصلا تاما عن الشبكة الداخلية وقصرها على الإنترنت', 'Fully isolate guest network from internal, internet only'],
-      ['إخفاء اسم شبكة المؤسسة (SSID) وعدم بثه', 'Hide corporate SSID, no broadcast'],
+      ['استخدام WPA3-Enterprise على الأقل مع مصادقة RADIUS/802.1X', 'Use WPA3-Enterprise or stronger, with RADIUS and 802.1X authentication'],
+      ['فصل شبكة الضيوف فصلا تاما عن الشبكة الداخلية وقصرها على الإنترنت', 'Keep the guest network fully separate from the internal network, with internet access only'],
+      ['إخفاء اسم شبكة المؤسسة (SSID) وعدم بثه', 'Hide the organization’s network name (SSID) and do not broadcast it'],
       ['تعطيل WPS وUPnP على جميع نقاط الوصول', 'Disable WPS and UPnP on all access points'],
-      ['مراقبة الطيف اللاسلكي لكشف نقاط الوصول الدخيلة (Rogue APs)', 'Wireless spectrum monitoring for rogue AP detection'],
-      ['تشفير حركة البيانات اللاسلكية كلها', 'Encrypt all wireless data traffic'],
-      ['تسجيل جميع الاتصالات اللاسلكية في نظام SIEM', 'Log all wireless connections to SIEM'],
-      ['تحديث البرمجيات الثابتة لنقاط الوصول دوريا', 'Regular firmware updates for access points'],
-      ['إجراء مسح أمني للشبكات اللاسلكية كل ربع سنة', 'Quarterly wireless security scanning'],
-      ['تسجيل الضيوف ببيانات هويتهم مع مدة صلاحية محددة', 'Guest registration with identity and time-limited access']
+      ['مراقبة الطيف اللاسلكي لكشف نقاط الوصول الدخيلة (Rogue APs)', 'Monitor the wireless spectrum for rogue access points'],
+      ['تشفير حركة البيانات اللاسلكية كلها', 'Encrypt all wireless traffic'],
+      ['تسجيل جميع الاتصالات اللاسلكية في نظام SIEM', 'Log all wireless connections in the SIEM'],
+      ['تحديث البرمجيات الثابتة لنقاط الوصول دوريا', 'Update the firmware of access points at set intervals'],
+      ['إجراء مسح أمني للشبكات اللاسلكية كل ربع سنة', 'Run a security scan of the wireless networks every quarter'],
+      ['تسجيل الضيوف ببيانات هويتهم مع مدة صلاحية محددة', 'Register guests by their identity and limit how long their access lasts']
     ],
     ref: 'NIST SP 800-153 | ISO 27001 A.8.20 | CIS Control 12 | CITRA Wi-Fi Service Regulation, Decision 88 of 2022' }
 ];
@@ -968,7 +981,7 @@ function list() {
         <span class="n">${pad(p.id)}</span><span class="t">${esc(p.ar)}</span><span class="k">${TYPES[p.type][0]}</span>
         <span class="e" lang="en">${esc(p.en)}</span><span class="e" lang="en">${esc(p.ref.split(' | ')[0])}</span>
       </button></li>`).join('')}</ul></section>`;
-  }).join('') || '<p class="none">لا وثيقة تجمع بين الاختيارين، فغير أحدهما.</p>';
+  }).join('') || '<p class="none">لا توجد وثيقة تجمع بين الاختيارين، فبدل أحدهما.</p>';
 }
 document.querySelectorAll('.seg').forEach((seg) => seg.addEventListener('click', (e) => {
   const b = e.target.closest('button');
@@ -1039,7 +1052,8 @@ function make() {
     <p>Department managers: make sure their staff comply</p>
     <p>All employees: comply with it and report violations</p>
     <h3>5. References</h3>${refs.map((r) => `<p>${r}</p>`).join('') || '<p>[Added by the organization]</p>'}
-    <h3>6. Review</h3><p>This document is reviewed every year, and upon significant changes to the working environment or to regulatory requirements.</p></div>`;
+    <h3>6. Review</h3><p>This document is reviewed every year, and whenever the working environment or the regulatory requirements change significantly.</p>
+    <h3>7. Version history</h3><p>Version 1.0, ${day('en-GB')}, first version</p></div>`;
 
   $('paper').innerHTML = (lang === 'en' ? '' : ar()) + (lang === 'ar' ? '' : en());
   return { p, lang };
@@ -1047,7 +1061,7 @@ function make() {
 $('form').addEventListener('submit', (e) => {
   e.preventDefault();
   make();
-  $('say').textContent = 'أعدت الوثيقة، فراجعها ثم نزلها أو اطبعها.';
+  $('say').textContent = 'الوثيقة جاهزة، فراجعها ثم نزلها أو اطبعها.';
 });
 
 // the same sheet, as a page of its own for Word and for the printer
@@ -1064,7 +1078,7 @@ $('to-word').addEventListener('click', () => {
   a.download = `CyberPolicy-KW-${pad(p.id)}.doc`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  $('say').textContent = 'نزلت الوثيقة ملفا يفتحه Word.';
+  $('say').textContent = 'بدأ تنزيل الملف، ويفتح في Word.';
 });
 $('to-print').addEventListener('click', () => {
   const { lang } = make();
@@ -1102,14 +1116,16 @@ function tally() {
     f.querySelector('progress').value = d;
     f.querySelector('legend span').textContent = `${d} من ${b.length}`;
   });
-  $('total').innerHTML = `<strong>${Math.round(done / all * 100)}%</strong><div><p>طبقت ${done} من ${all} ضابطا</p><progress max="${all}" value="${done}"></progress></div>`;
+  $('total').innerHTML = `<strong><bdi>${Math.round(done / all * 100)}</bdi>%</strong><div><p>طبقت ${done} من ${all} ضابطا</p><progress max="${all}" value="${done}"></progress></div>`;
 }
 $('areas').addEventListener('change', (e) => { store.set(e.target.dataset.k, e.target.checked); tally(); });
 
 /* ---------- the references ---------- */
 function refs() {
-  const cell = (p, ks) => refsOf(p).filter((r) => ks.includes(r[0])).map((r) => esc(r[1].replace(/^(CORF|CIS) /, ''))).join('<br>');
-  $('refs').innerHTML = POLICIES.map((p) => `<tr><th scope="row">${esc(p.ar)}</th><td>${cell(p, ['corf'])}</td><td>${cell(p, ['iso'])}</td><td>${cell(p, ['nist'])}</td><td>${cell(p, ['cis'])}</td><td>${cell(p, ['citra', 'other'])}</td></tr>`).join('');
+  // the name of the standard is at the head of its column, so a cell keeps the clauses only
+  const clauses = (t) => esc(t.replace(/^(CORF|ISO 27001|NIST|CIS Controls?( v8\.1,)?) /, ''));
+  const cell = (p, h, ks) => `<td data-h="${h}">${refsOf(p).filter((r) => ks.includes(r[0])).map((r) => clauses(r[1])).join('<br>')}</td>`;
+  $('refs').innerHTML = POLICIES.map((p) => `<tr><th scope="row">${esc(p.ar)}</th>${cell(p, 'CORF', ['corf'])}${cell(p, 'ISO 27001', ['iso'])}${cell(p, 'NIST', ['nist'])}${cell(p, 'CIS Controls', ['cis'])}${cell(p, 'CITRA وغيرها', ['citra', 'other'])}</tr>`).join('');
 }
 
 (function start() {
@@ -1139,7 +1155,7 @@ function refs() {
       <div class="sq-step" data-at="#filters" hidden><h2><span data-l="ar" lang="ar" dir="rtl">اختر ما يخصك</span><span data-l="en" lang="en" dir="ltr">Narrow the list</span></h2><p><span data-l="ar" lang="ar" dir="rtl">حدد نوع مؤسستك أو المعيار الذي تلتزم به، فتبقى الوثائق التي تعنيك وحدها.</span><span data-l="en" lang="en" dir="ltr">Choose your type of organization or the standard you follow, and only the documents that concern you stay.</span></p></div>
       <div class="sq-step" data-at=".group[data-g=&quot;gov&quot;]" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الوثائق</span><span data-l="en" lang="en" dir="ltr">The documents</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اضغط على أي وثيقة لتقرأ غرضها ونطاقها ومتطلباتها، والنص العربي يقابله الإنجليزي.</span><span data-l="en" lang="en" dir="ltr">Open any document to read its purpose, scope and requirements, with the Arabic beside the English.</span></p></div>
       <div class="sq-step" data-at="#tab-make" hidden><h2><span data-l="ar" lang="ar" dir="rtl">إعداد وثيقة</span><span data-l="en" lang="en" dir="ltr">Make a document</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اكتب اسم مؤسستك واختر الوثيقة ولغتها، ثم نزلها ملف Word أو اطبعها.</span><span data-l="en" lang="en" dir="ltr">Give the name of your organization, choose the document and its language, then download it for Word or print it.</span></p></div>
-      <div class="sq-step" data-at="#tab-track" hidden><h2><span data-l="ar" lang="ar" dir="rtl">متابعة الالتزام</span><span data-l="en" lang="en" dir="ltr">Follow your progress</span></h2><p><span data-l="ar" lang="ar" dir="rtl">علم على كل ضابط طبقته مؤسستك، ويحفظ متصفحك ما وصلت إليه.</span><span data-l="en" lang="en" dir="ltr">Tick each control your organization has applied. Your browser keeps the state.</span></p></div>
+      <div class="sq-step" data-at="#tab-track" hidden><h2><span data-l="ar" lang="ar" dir="rtl">متابعة الالتزام</span><span data-l="en" lang="en" dir="ltr">Follow your progress</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ضع علامة على كل ضابط طبقته مؤسستك، ويحفظ متصفحك ما وصلت إليه.</span><span data-l="en" lang="en" dir="ltr">Tick each control your organization has applied. Your browser keeps the state.</span></p></div>
       <div class="sq-step" data-at="#tab-refs" hidden><h2><span data-l="ar" lang="ar" dir="rtl">المعايير</span><span data-l="en" lang="en" dir="ltr">The standards</span></h2><p><span data-l="ar" lang="ar" dir="rtl">جدول يضع كل وثيقة أمام بنودها في CORF وISO 27001 وNIST وCIS.</span><span data-l="en" lang="en" dir="ltr">A table that puts each document beside its clauses in CORF, ISO 27001, NIST and CIS.</span></p></div>
     </div>
     <div class="sq-go">
