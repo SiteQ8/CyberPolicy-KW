@@ -1,21 +1,26 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
-    <img src="docs/about/logo.svg" height="84" alt="CyberPolicy-KW">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="docs/about/mark.svg" width="36" height="36" alt="" align="center"> CyberPolicy-KW
 
-# CyberPolicy-KW
+<!-- film -->
+![Ten seconds of the tool: a company’s name is typed, the policy on social media accounts is chosen, and the document appears and is saved for Word](docs/about/flow.gif)
+
+Thirty policy documents, in Arabic and English, to start your own from.
+
+**[Open it](https://siteq8.github.io/CyberPolicy-KW/)** | [How it works](https://siteq8.github.io/CyberPolicy-KW/about/en/) | [بالعربية](#بالعربية)
+<!-- /film -->
+
+The page is in Arabic, and every document in it has an English text beside the Arabic. You type the name of your organization, choose the document and its language, then save it for Word or print it. There are 25 policies, two standards, two procedures and a guideline, and each one names its clauses in CORF, ISO 27001, NIST or CIS.
 
 <div dir="rtl">
 
-مكتبة من 30 وثيقة لأمن المعلومات بالعربية والإنجليزية، لمن يكتب سياسات مؤسسته في الكويت، وفيها 360 متطلبا تعدلها على عملك ثم تنزلها وثيقة باسم مؤسستك.
+## بالعربية
 
-**[افتح الأداة](https://siteq8.github.io/CyberPolicy-KW/)**
+<!-- film-ar -->
+ثلاثون وثيقة لأمن المعلومات تبدأ منها سياسات مؤسستك.
 
-<img src="docs/about/shot-ar.webp" width="100%" alt="صفحة الأداة وفيها قائمة الوثائق">
+**[افتحها](https://siteq8.github.io/CyberPolicy-KW/)** | [شرحها](https://siteq8.github.io/CyberPolicy-KW/about/)
+<!-- /film-ar -->
+
+في الأداة 360 متطلبا لمن يكتب سياسات مؤسسته في الكويت، كل متطلب بالعربية ومعه نصه الإنجليزي، تعدلها على عملك ثم تنزل الوثيقة باسم مؤسستك.
 
 ## ما الذي فيها
 
@@ -115,43 +120,25 @@ python3 -m http.server 8000 --directory docs
 </div>
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-CyberPolicy-KW is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+The chapter on laws and standards of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), takes its example policies from these documents, and the chapter on people takes the rules for staff from hiring to the last day. When a standard renumbers its clauses, the numbers are corrected here and in the book.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When a standard renumbers its clauses, the numbers are corrected in the table of references here and wherever the governance chapter cites them. It adds:
-
-- The policies an organization writes for itself, in full and in both languages (chapter 4, Laws, Regulations, and Standards)
-- Each document beside its clauses in CORF, ISO 27001, NIST and CIS (chapter 4, Laws, Regulations, and Standards)
-- The risk and vendor policies, with their limits and deadlines (chapter 5, Principles of Security Engineering and Risk)
-- The rules for staff from hiring to the last day, as a policy states them (chapter 21, People, Culture and Workforce)
-
-The [About page](https://siteq8.github.io/CyberPolicy-KW/about/en/) shows where each of these lands in the book.
+CyberPolicy-KW is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## في كتابي
 
-<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-مكتبة من 30 وثيقة لأمن المعلومات بالعربية والإنجليزية، لمن يكتب سياسات مؤسسته في الكويت.
+من هذه الوثائق أمثلة السياسة والمعيار والإجراء والإرشاد في فصل الحوكمة من كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/)، ومنها ضوابط الموظف من التعيين إلى المغادرة في فصل العنصر البشري، فإذا تغير ترقيم معيار صححت الأرقام هنا وفي الكتاب معا.
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
-
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
-
-إذا أعاد معيار ترقيم بنوده صحح الرقم في جدول المراجع هنا وفي إحالات فصل الحوكمة.
-
-- سياسة المخاطر وسياسة الجهات الخارجية بمهلهما وأرقامهما (الفصل 3، إدارة المخاطر)
-- نص كامل لكل طبقة في هرم الوثائق: السياسة والمعيار والإجراء والإرشاد (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
-- بنود كل وثيقة في إطار البنك المركزي وISO 27001 وNIST وCIS (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
-- ضوابط الموظف من التعيين إلى المغادرة كما تكتب في سياسة (الفصل 17، العنصر البشري والتوعية الأمنية)
-
-في [صفحة عن الأداة](https://siteq8.github.io/CyberPolicy-KW/about/) موضع كل إضافة من فصول الكتاب.
+&rlm;CyberPolicy-KW من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 
